@@ -68,8 +68,8 @@ async def process_take(take_id: uuid.UUID, user_id: uuid.UUID) -> None:
                 logger.exception("Failed to mark take as failed")
 
 
-async def _load(db: AsyncSession, model_class, id: uuid.UUID):
-    result = await db.execute(select(model_class).where(model_class.id == id))
+async def _load(db: AsyncSession, model_class, record_id: uuid.UUID):
+    result = await db.execute(select(model_class).where(model_class.id == record_id))
     obj = result.scalar_one_or_none()
     if not obj:
         raise ValueError(f"{model_class.__name__} {id} not found")

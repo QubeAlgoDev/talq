@@ -7,7 +7,6 @@ from typing import Any
 
 import httpx
 from jose import JWTError, jwt
-from jose.backends import RSAKey
 
 from app.config import settings
 

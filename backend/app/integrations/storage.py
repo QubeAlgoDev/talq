@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import tempfile
 import uuid
-from datetime import timedelta
-from pathlib import Path
 
 import boto3
 from botocore.config import Config as BotoConfig

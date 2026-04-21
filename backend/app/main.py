@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import logging
-
 import structlog
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -37,7 +35,9 @@ def _configure_logging() -> None:
             structlog.contextvars.merge_contextvars,
             structlog.processors.add_log_level,
             structlog.processors.TimeStamper(fmt="iso"),
-            structlog.dev.ConsoleRenderer() if settings.app_debug else structlog.processors.JSONRenderer(),
+            structlog.dev.ConsoleRenderer()
+            if settings.app_debug
+            else structlog.processors.JSONRenderer(),
         ],
         logger_factory=structlog.PrintLoggerFactory(),
     )
@@ -75,7 +75,18 @@ def _configure_exception_handlers(app: FastAPI) -> None:
 
 
 def _configure_routes(app: FastAPI) -> None:
-    from app.api import auth, billing, briefings, health, orgs, panels, questions, takes, usage_routes, webhooks
+    from app.api import (
+        auth,
+        billing,
+        briefings,
+        health,
+        orgs,
+        panels,
+        questions,
+        takes,
+        usage_routes,
+        webhooks,
+    )
 
     app.include_router(health.router)
     app.include_router(auth.router)
@@ -102,6 +113,7 @@ def _configure_observability(app: FastAPI) -> None:
 
     if settings.posthog_api_key:
         import posthog
+
         posthog.api_key = settings.posthog_api_key
         posthog.host = settings.posthog_host
 

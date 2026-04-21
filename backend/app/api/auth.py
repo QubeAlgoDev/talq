@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
@@ -26,7 +26,9 @@ async def exchange_token(body: AuthExchangeRequest, db: DB):
     try:
         claims = await verify_clerk_token(body.clerk_token)
     except Exception:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid Clerk token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid Clerk token"
+        ) from None
 
     auth_id = claims["sub"]
     email = claims.get("email", claims.get("email_addresses", [{}])[0].get("email_address", ""))
@@ -40,7 +42,7 @@ async def exchange_token(body: AuthExchangeRequest, db: DB):
             email=email,
             auth_provider_id=auth_id,
             plan=PlanType.FREE,
-            trial_started_at=datetime.now(timezone.utc),
+            trial_started_at=datetime.now(UTC),
         )
         db.add(user)
         await db.flush()

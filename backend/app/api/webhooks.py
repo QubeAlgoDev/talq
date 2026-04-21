@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from fastapi import APIRouter, HTTPException, Header, Request, status
+from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy import select
 
 from app.db.session import async_session_factory
@@ -27,7 +27,9 @@ async def stripe_webhook(request: Request):
     try:
         event = stripe_client.verify_webhook(payload, sig)
     except Exception:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid signature")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid signature"
+        ) from None
 
     event_type = event["type"]
 
@@ -41,7 +43,7 @@ async def stripe_webhook(request: Request):
                 result = await db.execute(select(User).where(User.id == user_id))
                 user = result.scalar_one_or_none()
                 if user:
-                    now = datetime.now(timezone.utc)
+                    now = datetime.now(UTC)
                     # Valid until end of current billing month
                     if now.month == 12:
                         valid_until = now.replace(year=now.year + 1, month=1, day=1)
@@ -86,12 +88,8 @@ async def _handle_subscription_created(db, session):
         user_id=user.id,
         provider=PaymentProvider.STRIPE,
         plan="pro",
-        period_start=datetime.fromtimestamp(
-            session.get("current_period_start", 0), tz=timezone.utc
-        ),
-        period_end=datetime.fromtimestamp(
-            session.get("current_period_end", 0), tz=timezone.utc
-        ),
+        period_start=datetime.fromtimestamp(session.get("current_period_start", 0), tz=UTC),
+        period_end=datetime.fromtimestamp(session.get("current_period_end", 0), tz=UTC),
         status=SubscriptionStatus.ACTIVE,
         external_id=session.get("subscription", session["id"]),
     )
@@ -106,12 +104,8 @@ async def _handle_subscription_updated(db, sub_data):
     )
     sub = result.scalar_one_or_none()
     if sub:
-        sub.period_start = datetime.fromtimestamp(
-            sub_data.get("current_period_start", 0), tz=timezone.utc
-        )
-        sub.period_end = datetime.fromtimestamp(
-            sub_data.get("current_period_end", 0), tz=timezone.utc
-        )
+        sub.period_start = datetime.fromtimestamp(sub_data.get("current_period_start", 0), tz=UTC)
+        sub.period_end = datetime.fromtimestamp(sub_data.get("current_period_end", 0), tz=UTC)
         status_map = {
             "active": SubscriptionStatus.ACTIVE,
             "past_due": SubscriptionStatus.PAST_DUE,

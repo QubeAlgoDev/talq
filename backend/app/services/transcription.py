@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -32,9 +31,7 @@ async def transcribe(
     await db.flush()
 
     # Charge for transcription
-    ledger_entry = await usage.charge(
-        db, user, take.id, EventType.TRANSCRIPTION
-    )
+    ledger_entry = await usage.charge(db, user, take.id, EventType.TRANSCRIPTION)
 
     try:
         audio_path = await download_audio_to_tempfile(take.audio_s3_key)

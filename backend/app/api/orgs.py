@@ -6,7 +6,7 @@ import uuid
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import func, select
 
-from app.api.deps import DB, CurrentUser, OrgAdmin
+from app.api.deps import DB, OrgAdmin
 from app.models.org import Membership, Org, OrgRole
 from app.models.take import Take
 from app.models.user import User
@@ -89,9 +89,7 @@ async def invite_member(org_id: uuid.UUID, body: InviteMemberRequest, user: OrgA
 async def remove_member(org_id: uuid.UUID, user_id: uuid.UUID, user: OrgAdmin, db: DB):
     """Remove a member from the organization."""
     result = await db.execute(
-        select(Membership).where(
-            Membership.user_id == user_id, Membership.org_id == org_id
-        )
+        select(Membership).where(Membership.user_id == user_id, Membership.org_id == org_id)
     )
     membership = result.scalar_one_or_none()
     if not membership:
@@ -126,9 +124,7 @@ async def get_byo_keys(org_id: uuid.UUID, user: OrgAdmin, db: DB):
 
 
 @router.put("/{org_id}/byo-keys", response_model=ByoKeysResponse)
-async def update_byo_keys(
-    org_id: uuid.UUID, body: ByoKeysRequest, user: OrgAdmin, db: DB
-):
+async def update_byo_keys(org_id: uuid.UUID, body: ByoKeysRequest, user: OrgAdmin, db: DB):
     """Update BYO API keys for the organization."""
     result = await db.execute(select(Org).where(Org.id == org_id))
     org = result.scalar_one_or_none()

@@ -31,7 +31,9 @@ class Org(Base, UUIDPrimaryKey, TimestampMixin):
 
     # Relationships
     users: Mapped[list[User]] = relationship("User", back_populates="org")
-    memberships: Mapped[list[Membership]] = relationship("Membership", back_populates="org", cascade="all, delete-orphan")
+    memberships: Mapped[list[Membership]] = relationship(
+        "Membership", back_populates="org", cascade="all, delete-orphan"
+    )
     panels: Mapped[list[Panel]] = relationship("Panel", back_populates="org")
 
 

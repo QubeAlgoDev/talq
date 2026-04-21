@@ -3,13 +3,11 @@ from __future__ import annotations
 import uuid
 
 from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.api.deps import DB, CurrentUser
 from app.models.panel import Panel
-from app.models.question import Question
-from app.models.take import Take
 from app.schemas.panels import PanelCreate, PanelDetail, PanelSummary, PanelUpdate
 
 router = APIRouter(prefix="/panels", tags=["panels"])
@@ -28,13 +26,15 @@ async def list_panels(user: CurrentUser, db: DB):
 
     summaries = []
     for panel in panels:
-        summaries.append(PanelSummary(
-            id=panel.id,
-            name=panel.name,
-            event=panel.event,
-            created_at=panel.created_at,
-            questions_count=len(panel.questions),
-        ))
+        summaries.append(
+            PanelSummary(
+                id=panel.id,
+                name=panel.name,
+                event=panel.event,
+                created_at=panel.created_at,
+                questions_count=len(panel.questions),
+            )
+        )
     return summaries
 
 
@@ -96,9 +96,7 @@ async def update_panel(panel_id: uuid.UUID, body: PanelUpdate, user: CurrentUser
 @router.delete("/{panel_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_panel(panel_id: uuid.UUID, user: CurrentUser, db: DB):
     """Delete a panel and all its questions/takes."""
-    result = await db.execute(
-        select(Panel).where(Panel.id == panel_id, Panel.user_id == user.id)
-    )
+    result = await db.execute(select(Panel).where(Panel.id == panel_id, Panel.user_id == user.id))
     panel = result.scalar_one_or_none()
     if not panel:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Panel not found")

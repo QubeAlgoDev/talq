@@ -49,8 +49,9 @@ async def extract_questions(document_text: str) -> dict[str, Any]:
     result = await provider.complete(prompt)
 
     import json
+
     try:
         return json.loads(result)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
         logger.error("Extraction returned invalid JSON: %s", result[:200])
-        raise ValueError("Failed to parse extraction results")
+        raise ValueError("Failed to parse extraction results") from exc

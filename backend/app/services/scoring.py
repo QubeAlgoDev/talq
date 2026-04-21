@@ -6,16 +6,15 @@ See docs/ARCHITECTURE.md for the fallback chain.
 
 from __future__ import annotations
 
-import uuid
 import logging
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.integrations.ai_providers import get_ai_provider
 from app.models.take import Take, TakeStatus
 from app.models.usage import EventType
 from app.models.user import User
-from app.integrations.ai_providers import AIProvider, get_ai_provider
 from app.services import usage
 
 logger = logging.getLogger(__name__)
@@ -72,9 +71,7 @@ async def score(
     Returns dict with scores, feedback, coaching_cues, model_used, cost_usd.
     """
     # 1. Debit usage BEFORE the model call
-    ledger_entry = await usage.charge(
-        db, user, take.id, EventType.SCORING
-    )
+    ledger_entry = await usage.charge(db, user, take.id, EventType.SCORING)
 
     # 2. Pick model
     model_id, byo_config = pick_model(user)
@@ -108,11 +105,12 @@ async def score(
 
     # 5. Parse response
     import json
+
     try:
         parsed = json.loads(result)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
         await usage.reverse(db, ledger_entry.id)
-        raise ValueError("AI model returned invalid JSON")
+        raise ValueError("AI model returned invalid JSON") from exc
 
     # 6. Update the take
     take.scores = parsed["scores"]
@@ -122,8 +120,12 @@ async def score(
     take.status = TakeStatus.COMPLETED
 
     # 7. Update ledger with actual cost
-    ledger_entry.tokens_in = result.get("usage", {}).get("input_tokens", 0) if isinstance(result, dict) else 0
-    ledger_entry.tokens_out = result.get("usage", {}).get("output_tokens", 0) if isinstance(result, dict) else 0
+    ledger_entry.tokens_in = (
+        result.get("usage", {}).get("input_tokens", 0) if isinstance(result, dict) else 0
+    )
+    ledger_entry.tokens_out = (
+        result.get("usage", {}).get("output_tokens", 0) if isinstance(result, dict) else 0
+    )
 
     await db.flush()
 

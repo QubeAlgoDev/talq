@@ -28,9 +28,7 @@ async def get_upload_url(question_id: uuid.UUID, user: CurrentUser, db: DB):
     """Get a presigned URL to upload audio for a new take."""
     # Verify question exists and belongs to user
     result = await db.execute(
-        select(Question)
-        .where(Question.id == question_id)
-        .options(selectinload(Question.panel))
+        select(Question).where(Question.id == question_id).options(selectinload(Question.panel))
     )
     question = result.scalar_one_or_none()
     if not question or question.panel.user_id != user.id:
@@ -61,9 +59,7 @@ async def finalize_take(
     background_tasks: BackgroundTasks,
 ):
     """Finalize an uploaded take — triggers transcription + scoring."""
-    result = await db.execute(
-        select(Take).where(Take.id == take_id, Take.user_id == user.id)
-    )
+    result = await db.execute(select(Take).where(Take.id == take_id, Take.user_id == user.id))
     take = result.scalar_one_or_none()
     if not take:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Take not found")
@@ -74,6 +70,7 @@ async def finalize_take(
 
     # Enqueue transcription + scoring as a background task
     from app.workers.take_processor import process_take
+
     background_tasks.add_task(process_take, take.id, user.id)
 
     return TakeFinalizeResponse(take_id=take.id, status=take.status.value)
@@ -82,9 +79,7 @@ async def finalize_take(
 @router.get("/takes/{take_id}", response_model=TakeResponse)
 async def get_take(take_id: uuid.UUID, user: CurrentUser, db: DB):
     """Get a take's current status and results."""
-    result = await db.execute(
-        select(Take).where(Take.id == take_id, Take.user_id == user.id)
-    )
+    result = await db.execute(select(Take).where(Take.id == take_id, Take.user_id == user.id))
     take = result.scalar_one_or_none()
     if not take:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Take not found")

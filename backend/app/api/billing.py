@@ -1,14 +1,11 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
 from app.api.deps import DB, CurrentUser
 from app.integrations import stripe_client
-from app.models.subscription import PaymentProvider, Subscription, SubscriptionStatus
-from app.models.user import PlanType, User
+from app.models.subscription import Subscription, SubscriptionStatus
 from app.schemas.billing import (
     BoosterRequest,
     BoosterResponse,
@@ -70,8 +67,9 @@ async def purchase_booster(body: BoosterRequest, user: CurrentUser):
 async def cancel_subscription(user: CurrentUser, db: DB):
     """Cancel the current subscription (active until period end)."""
     result = await db.execute(
-        select(Subscription)
-        .where(Subscription.user_id == user.id, Subscription.status == SubscriptionStatus.ACTIVE)
+        select(Subscription).where(
+            Subscription.user_id == user.id, Subscription.status == SubscriptionStatus.ACTIVE
+        )
     )
     sub = result.scalar_one_or_none()
     if not sub:

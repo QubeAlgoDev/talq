@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import uuid
 from typing import Annotated
 
 from fastapi import Depends, Header, HTTPException, status
@@ -12,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_db
 from app.integrations.clerk import verify_clerk_token
 from app.models.org import Membership, OrgRole
-from app.models.user import PlanType, User
+from app.models.user import User
 
 
 async def get_current_user_id(
@@ -20,13 +19,17 @@ async def get_current_user_id(
 ) -> str:
     """Extract and verify the Clerk JWT from the Authorization header."""
     if not authorization.startswith("Bearer "):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token format")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token format"
+        )
 
     token = authorization.removeprefix("Bearer ")
     try:
         claims = await verify_clerk_token(token)
     except Exception:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token"
+        ) from None
 
     return claims["sub"]
 
@@ -36,9 +39,7 @@ async def get_current_user(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> User:
     """Load the full User object from the database."""
-    result = await db.execute(
-        select(User).where(User.auth_provider_id == auth_provider_id)
-    )
+    result = await db.execute(select(User).where(User.auth_provider_id == auth_provider_id))
     user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
@@ -51,7 +52,10 @@ async def require_org_admin(
 ) -> User:
     """Require the current user to be an org owner or admin."""
     if not user.org_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not part of an organization")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not part of an organization",
+        )
 
     result = await db.execute(
         select(Membership).where(
@@ -62,7 +66,9 @@ async def require_org_admin(
     )
     membership = result.scalar_one_or_none()
     if not membership:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Requires org admin role")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Requires org admin role"
+        )
     return user
 
 

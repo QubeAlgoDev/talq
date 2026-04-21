@@ -42,7 +42,7 @@ async def upload_briefing(file: UploadFile, user: CurrentUser, db: DB):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Extraction failed",
-        )
+        ) from None
 
     return BriefingUploadResponse(briefing_id=briefing_id, status="completed")
 

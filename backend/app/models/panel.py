@@ -31,5 +31,8 @@ class Panel(Base, UUIDPrimaryKey, TimestampMixin):
     user: Mapped[User] = relationship("User", back_populates="panels")
     org: Mapped[Org | None] = relationship("Org", back_populates="panels")
     questions: Mapped[list[Question]] = relationship(
-        "Question", back_populates="panel", cascade="all, delete-orphan", order_by="Question.position"
+        "Question",
+        back_populates="panel",
+        cascade="all, delete-orphan",
+        order_by="Question.position",
     )

@@ -7,13 +7,12 @@ No side channels. See docs/ARCHITECTURE.md for the critical path.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.booster import Booster
-from app.models.take import Take
 from app.models.usage import AllocationType, EventType, UsageLedger
 from app.models.user import PlanType, User
 from app.services import pricing
@@ -29,11 +28,12 @@ class UsageLimitExceeded(Exception):
 
 async def get_period_bounds(user: User) -> tuple[datetime, datetime]:
     """Return (period_start, period_end) for the current billing period."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if user.plan == PlanType.FREE:
         # Free: trial window from trial_started_at
         start = user.trial_started_at or user.created_at
         from datetime import timedelta
+
         end = start + timedelta(days=pricing.FREE_TRIAL_DAYS)
         return start, end
     # Pro/Enterprise: calendar month
@@ -58,13 +58,13 @@ async def get_takes_used(db: AsyncSession, user_id: uuid.UUID, since: datetime) 
 
 async def get_daily_used(db: AsyncSession, user_id: uuid.UUID) -> int:
     """Count takes used today."""
-    today_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    today_start = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
     return await get_takes_used(db, user_id, today_start)
 
 
 async def get_active_boosters(db: AsyncSession, user_id: uuid.UUID) -> int:
     """Count active boosters with remaining takes."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     result = await db.execute(
         select(func.count(Booster.id))
         .where(Booster.user_id == user_id)
@@ -101,7 +101,7 @@ async def check_can_score(db: AsyncSession, user: User) -> None:
     usage = await get_current_usage(db, user)
 
     if usage["takes_remaining"] <= 0 and usage["boosters_active"] == 0:
-        remaining_days = (usage["period_end"] - datetime.now(timezone.utc)).days
+        remaining_days = (usage["period_end"] - datetime.now(UTC)).days
         raise UsageLimitExceeded(
             title="Monthly allocation reached",
             detail=(
@@ -112,10 +112,9 @@ async def check_can_score(db: AsyncSession, user: User) -> None:
         )
 
     if usage["daily_used"] >= usage["daily_cap"]:
-        tomorrow = datetime.now(timezone.utc).replace(
-            hour=0, minute=0, second=0, microsecond=0
-        )
+        tomorrow = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
         from datetime import timedelta
+
         tomorrow += timedelta(days=1)
         raise UsageLimitExceeded(
             title="Daily cap reached",
@@ -160,9 +159,7 @@ async def charge(
 
 async def reverse(db: AsyncSession, ledger_entry_id: uuid.UUID) -> None:
     """Reverse a charge if the AI model call fails."""
-    result = await db.execute(
-        select(UsageLedger).where(UsageLedger.id == ledger_entry_id)
-    )
+    result = await db.execute(select(UsageLedger).where(UsageLedger.id == ledger_entry_id))
     entry = result.scalar_one_or_none()
     if entry:
         await db.delete(entry)
