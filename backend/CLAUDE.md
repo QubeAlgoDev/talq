@@ -36,7 +36,7 @@ alembic/           — Database migrations
 - **Every endpoint needs a test.** Tests hit real Postgres, mock AI providers.
 - **Pricing constants live in `services/pricing.py`.** One-line changes only.
 - **All AI scoring goes through `services/usage.charge()`.** No side channels.
-- **Conventional commits:** `feat:`, `fix:`, `test:`, `chore:`, etc.
+- **Every commit carries a roadmap tag.** Either `[P0-briefing] ...` as a subject prefix, or `Refs: P0-briefing` as a trailer on a `feat(scope): ...` subject. The commit-msg hook at `../.githooks/commit-msg` enforces this — plain `feat:` or `chore:` without a tag will be rejected. Canonical tags live in [../cowork/docs/ROADMAP.md](../cowork/docs/ROADMAP.md); scaffolding-style work uses the infra tag that fits (`infra-backend`, `infra-auth`, `infra-billing`, `infra-usage`). Full format in [../CLAUDE.md](../CLAUDE.md).
 
 ## Running tests
 

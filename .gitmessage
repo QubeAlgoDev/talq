@@ -1,0 +1,34 @@
+# [<tag>] <subject, imperative, <= 72 chars>
+#
+# …or, for conventional commits:
+# <type>(<scope>): <subject>
+#
+# <body — optional, wrap at 72 chars. Explain *why*, not *what*.>
+#
+# Refs: <tag>
+#
+# ──────────────────────────────────────────────────────────────
+# Every commit must carry exactly ONE tag. Canonical list:
+#
+#   Features (from cowork/docs/ROADMAP.md):
+#     P0-briefing       P0-comms
+#     P1-interview      P1-moderator     P1-ios     P1-progress
+#     P2-pricing-test   P2-live-call
+#     P3-vr             P3-android
+#
+#   Infra (non-feature work):
+#     infra-backend     infra-auth       infra-billing
+#     infra-usage       infra-docs       infra-dashboard
+#
+# Examples:
+#   [P0-briefing] add pypdf parser to briefing upload handler
+#   [infra-backend] wire ruff + mypy into pre-commit
+#
+#   feat(scoring): add recall dimension to rubric
+#
+#   Implements the fourth scoring axis described in API-CONTRACT §3.2.
+#
+#   Refs: P1-moderator
+#
+# Banned subjects: wip, fix, update, updates, more changes, cr, pr feedback
+# (If the work isn't on the roadmap yet, add it to ROADMAP.md first.)

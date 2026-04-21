@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Talq commit-msg hook — enforces roadmap-tag discipline.
+#
+# Activate once per clone:
+#   git config --local core.hooksPath .githooks
+#   git config --local commit.template .gitmessage
+#
+# Bypass (emergencies only):
+#   git commit --no-verify -m "..."
+#
+# Tag source of truth: cowork/docs/ROADMAP.md
+# See CLAUDE.md for format details.
+
+set -e
+
+msg_file="$1"
+# First non-comment, non-blank line is the subject.
+subject=$(grep -v -E '^(#|$)' "$msg_file" | head -n 1 || true)
+
+# Merge and revert commits get a pass — git generates them automatically.
+case "$subject" in
+  "Merge "*|"Revert "*|"fixup!"*|"squash!"*)
+    exit 0
+    ;;
+esac
+
+# Canonical tag regex — keep in sync with ROADMAP.md and .gitmessage.
+valid_tag='(P0-briefing|P0-comms|P1-interview|P1-moderator|P1-ios|P1-progress|P2-pricing-test|P2-live-call|P3-vr|P3-android|infra-backend|infra-auth|infra-billing|infra-usage|infra-docs|infra-dashboard)'
+
+# Banned bare subjects (case-insensitive).
+banned_re='^(wip|fix|update|updates|more[[:space:]]changes|address[[:space:]]comments|cr|pr[[:space:]]feedback)[[:space:]]*$'
+if echo "$subject" | grep -Eiq "$banned_re"; then
+  echo "✗ commit-msg: banned subject '$subject'" >&2
+  echo "  Rewrite it to say what you did and which tag it belongs to." >&2
+  echo "  See CLAUDE.md at the repo root." >&2
+  exit 1
+fi
+
+# Accept either:
+#   (a) subject prefixed with [<tag>]
+#   (b) Refs: <tag> trailer anywhere in the body (case-insensitive 'Refs')
+subject_prefix_re="^\[${valid_tag}\][[:space:]]+.+"
+trailer_re="^[Rr]efs:[[:space:]]+${valid_tag}\b"
+
+if echo "$subject" | grep -Eq "$subject_prefix_re"; then
+  exit 0
+fi
+
+if grep -v -E '^#' "$msg_file" | grep -Eq "$trailer_re"; then
+  exit 0
+fi
+
+cat >&2 <<EOF
+✗ commit-msg: no roadmap tag found.
+
+Subject was: $subject
+
+Every commit must carry exactly one tag. Either:
+
+  [<tag>] <subject>                           (subject prefix)
+or
+  feat(scope): <subject>                      (conventional + trailer)
+  ...
+  Refs: <tag>
+
+Valid tags (from cowork/docs/ROADMAP.md):
+  Features: P0-briefing, P0-comms, P1-interview, P1-moderator,
+            P1-ios, P1-progress, P2-pricing-test, P2-live-call,
+            P3-vr, P3-android
+  Infra:    infra-backend, infra-auth, infra-billing, infra-usage,
+            infra-docs, infra-dashboard
+
+If the work isn't on the roadmap, add it to ROADMAP.md first.
+If this really is an emergency, bypass with: git commit --no-verify
+EOF
+exit 1
