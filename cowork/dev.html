@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev Status · Talq</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  body { background: var(--bg-2); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px 60px; }
+
+  .hdr {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 28px;
+  }
+  .hdr h1 { font-size: 28px; color: #fff; letter-spacing: -0.02em; }
+  .hdr .sub { color: var(--text-muted); font-size: 14px; margin-top: 6px; max-width: 700px; line-height: 1.5; }
+  .hdr-meta {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    font-size: 11px; color: var(--text-dim); align-items: center;
+  }
+
+  /* KPI tiles */
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px; margin-bottom: 32px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+  }
+  .kpi .lbl {
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 6px;
+  }
+  .kpi .val {
+    font-size: 28px; font-weight: 700; color: #fff;
+    line-height: 1; letter-spacing: -0.02em; margin-bottom: 4px;
+  }
+  .kpi .val.good { color: var(--success); }
+  .kpi .val.ok { color: var(--warning); }
+  .kpi .val.poor { color: var(--danger); }
+  .kpi .val small { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+  .kpi .sub { font-size: 11px; color: var(--text-muted); }
+
+  /* Platform CI row */
+  .platforms {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 32px;
+  }
+  .platform {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .platform .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .platform .dot.green { background: var(--success); box-shadow: 0 0 8px rgba(74,222,128,0.5); }
+  .platform .dot.amber { background: var(--warning); box-shadow: 0 0 8px rgba(245,158,11,0.4); }
+  .platform .dot.red { background: var(--danger); }
+  .platform .dot.gray { background: var(--text-faint); }
+  .platform .meta { flex: 1; min-width: 0; }
+  .platform .plat-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .platform .plat-sub { font-size: 11px; color: var(--text-muted); }
+
+  /* Section */
+  section { margin-bottom: 32px; }
+  .section-head {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-bottom: 12px; padding: 0 2px;
+    flex-wrap: wrap;
+  }
+  .section-head h2 {
+    font-size: 17px; color: #fff;
+    font-weight: 700; letter-spacing: -0.01em;
+  }
+  .section-head .note { font-size: 12px; color: var(--text-dim); }
+
+  /* Kanban */
+  .kanban {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 900px) { .kanban { grid-template-columns: 1fr; } }
+  .lane {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 14px; min-height: 300px;
+  }
+  .lane-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding: 0 4px;
+  }
+  .lane-head h3 {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+  .lane-count {
+    font-size: 11px; font-weight: 700; color: var(--text-dim);
+    background: var(--bg-2); padding: 2px 7px; border-radius: 10px;
+    border: 1px solid var(--border-soft);
+  }
+  .task {
+    background: var(--bg-2); border: 1px solid var(--border-soft);
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;
+    cursor: default; transition: border-color 0.15s;
+  }
+  .task:hover { border-color: var(--accent); }
+  .task-head {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 4px; flex-wrap: wrap;
+  }
+  .task-title {
+    font-size: 13px; color: #fff; font-weight: 500;
+    flex: 1; line-height: 1.35;
+  }
+  .task-meta {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+  .task-meta .platform-tag {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+    padding: 1px 6px; border-radius: 3px;
+    background: var(--bg-3); color: var(--text-muted);
+    border: 1px solid var(--border-soft);
+  }
+  .task-meta .tag-ios       { color: #a78bfa; border-color: rgba(167,139,250,0.25); background: rgba(167,139,250,0.08); }
+  .task-meta .tag-mac       { color: #60a5fa; border-color: rgba(96,165,250,0.25); background: rgba(96,165,250,0.08); }
+  .task-meta .tag-win       { color: #4ade80; border-color: rgba(74,222,128,0.25); background: rgba(74,222,128,0.08); }
+  .task-meta .tag-android   { color: #facc15; border-color: rgba(250,204,21,0.25); background: rgba(250,204,21,0.08); }
+  .task-meta .tag-backend   { color: #fb923c; border-color: rgba(251,146,60,0.25); background: rgba(251,146,60,0.08); }
+  .task-meta .tag-web       { color: #22d3ee; border-color: rgba(34,211,238,0.25); background: rgba(34,211,238,0.08); }
+  .task-meta .tag-shared    { color: var(--text-muted); }
+
+  .prio-chip {
+    display: inline-block;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+    padding: 2px 7px; border-radius: 4px;
+  }
+  .prio-p0 { color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-brd); }
+  .prio-p1 { color: var(--warning); background: var(--warning-bg); border: 1px solid var(--warning-brd); }
+  .prio-p2 { color: var(--accent-2); background: var(--accent-quiet); border: 1px solid #2a3a5e; }
+  .prio-p3 { color: var(--text-faint); background: var(--surface-2); border: 1px solid var(--border-soft); }
+
+  .task-dep {
+    font-size: 10px; color: var(--text-faint); margin-top: 6px;
+    padding: 4px 8px; background: var(--bg-3); border-radius: 5px;
+    border: 1px dashed var(--border-soft);
+  }
+  .task.blocked { opacity: 0.55; }
+  .task.in-progress { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-quiet) inset; }
+  .task.shipped { opacity: 0.75; }
+  .task.shipped .task-title { text-decoration: line-through; color: var(--text-muted); }
+
+  /* Test status */
+  .tests {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .test-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+  }
+  .test-card h4 {
+    font-size: 13px; color: var(--text-2);
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .test-card h4 .d {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .test-card h4 .d.green { background: var(--success); }
+  .test-card h4 .d.amber { background: var(--warning); }
+  .test-card h4 .d.red { background: var(--danger); }
+  .test-row {
+    display: flex; justify-content: space-between;
+    padding: 6px 0; font-size: 12px;
+    border-bottom: 1px solid var(--border-hair);
+  }
+  .test-row:last-child { border-bottom: none; }
+  .test-row .label { color: var(--text-muted); }
+  .test-row .val { color: var(--text-2); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .test-row .val.good { color: var(--success); }
+  .test-row .val.warn { color: var(--warning); }
+  .test-row .val.bad { color: var(--danger); }
+
+  /* Velocity bars */
+  .velocity {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 22px;
+  }
+  .vel-row {
+    display: grid; grid-template-columns: 140px 1fr 60px;
+    gap: 12px; align-items: center; padding: 6px 0;
+    font-size: 13px;
+  }
+  .vel-name { color: var(--text-2); }
+  .vel-bar {
+    height: 8px; background: var(--border-soft);
+    border-radius: 99px; overflow: hidden;
+  }
+  .vel-fill {
+    height: 100%; background: linear-gradient(90deg, var(--accent), var(--purple));
+    border-radius: 99px;
+  }
+  .vel-val {
+    text-align: right; font-size: 12px; color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Coverage gauge */
+  .gauge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  .gauge {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px; text-align: center;
+  }
+  .gauge .lbl {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-faint); margin-bottom: 8px;
+  }
+  .gauge .pct {
+    font-size: 28px; font-weight: 700; letter-spacing: -0.02em;
+  }
+  .gauge .pct.good { color: var(--success); }
+  .gauge .pct.warn { color: var(--warning); }
+  .gauge .pct.poor { color: var(--danger); }
+  .gauge .bar {
+    height: 4px; background: var(--border-soft); border-radius: 99px;
+    margin-top: 8px; overflow: hidden;
+  }
+  .gauge .fill { height: 100%; border-radius: 99px; }
+  .gauge .fill.good { background: var(--success); }
+  .gauge .fill.warn { background: var(--warning); }
+  .gauge .fill.poor { background: var(--danger); }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="topnav-brand" href="index.html">
+    <span class="topnav-mark">T</span>
+    Talq
+  </a>
+  <div class="topnav-links">
+    <a href="index.html">Home</a>
+    <a href="app.html">App</a>
+    <a href="upgrade.html">Upgrade</a>
+    <a href="market.html">Market Intel</a>
+    <a href="dev.html" class="active">Dev</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div>
+      <h1>Development Status</h1>
+      <div class="sub">Grounded in <code>~/dev/Talq</code> git state — real commits, real endpoints, real tests. Refreshed daily at 07:10 local by <code>talq-dev-dashboard-refresh</code>.</div>
+    </div>
+    <div class="hdr-meta">
+      <span class="pill pill-success">● Live</span>
+      <span>Last refreshed <strong style="color: var(--text-2);">2026-04-21 07:20 UTC</strong></span>
+      <span>·</span>
+      <span>Branch <code>feat/backend-scaffolding</code> · 7 commits ahead of <code>master</code></span>
+    </div>
+  </div>
+
+  <!-- KPI TILES -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lbl">Commits (feature branch)</div>
+      <div class="val">7</div>
+      <div class="sub">All in the last 9 hours</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Backend endpoints</div>
+      <div class="val good">34</div>
+      <div class="sub">11 modules · FastAPI routers</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Backend LOC</div>
+      <div class="val">2,765<small>&nbsp;app</small></div>
+      <div class="sub">+674 LOC of tests</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Test functions</div>
+      <div class="val ok">33</div>
+      <div class="sub">Not yet run on CI · 0 failures expected</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Code coverage</div>
+      <div class="val" style="color: var(--text-faint);">—</div>
+      <div class="sub">CI-gated · runs on first PR to master</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Open PRs</div>
+      <div class="val">0</div>
+      <div class="sub">Branch ready to PR → master</div>
+    </div>
+  </div>
+
+  <!-- PICK THIS NEXT -->
+  <section>
+    <div style="background: linear-gradient(135deg, rgba(239,68,68,0.10), rgba(251,146,60,0.06)); border: 1px solid var(--danger-brd); border-radius: 14px; padding: 20px 24px; margin-bottom: 28px;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+        <span class="prio-chip prio-p0">P0 · pick this next</span>
+        <span style="font-size: 11px; color: var(--text-dim); letter-spacing: 0.06em; text-transform: uppercase;">The real blocker on everything downstream</span>
+      </div>
+      <div style="font-size: 17px; color: #fff; font-weight: 600; line-height: 1.35; margin-bottom: 6px;">Open PR: <code>feat/backend-scaffolding</code> → <code>master</code></div>
+      <div style="font-size: 13px; color: var(--text-2); line-height: 1.55; margin-bottom: 10px;">Seven commits (2,765 LOC app + 674 LOC tests) are sitting on a feature branch with zero review, zero CI runs, zero merges. Nothing downstream — iOS, macOS, Windows, scoring proxy, admin portal — can depend on code that isn't on <code>master</code>. Green-lighting this PR unblocks the entire Phase 1 exit criteria in <a href="docs/BUILD-PLAN.md" style="color: var(--accent-2);">BUILD-PLAN.md</a>.</div>
+      <div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted);">
+        <span><span class="platform-tag tag-backend" style="font-size: 10px; padding: 1px 6px; border-radius: 3px; background: rgba(251,146,60,0.08); border: 1px solid rgba(251,146,60,0.25); color: #fb923c;">backend</span></span>
+        <span>· 0 PRs open</span>
+        <span>· CI: not yet triggered (no PR)</span>
+        <span>· blocks: P0-1 finalization, iOS Phase 2 start, scoring proxy smoke-test</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLATFORM CI -->
+  <section>
+    <div class="section-head">
+      <h2>① Platform build status</h2>
+      <span class="note">CI health per platform · green = last run passed on main</span>
+    </div>
+    <div class="platforms">
+      <div class="platform">
+        <span class="dot amber"></span>
+        <div class="meta">
+          <div class="plat-name">Backend (FastAPI)</div>
+          <div class="plat-sub">Workflow configured · 0 runs · waiting for first PR</div>
+        </div>
+      </div>
+      <div class="platform">
+        <span class="dot gray"></span>
+        <div class="meta">
+          <div class="plat-name">iOS / iPadOS</div>
+          <div class="plat-sub">Not started — no Xcode project in repo</div>
+        </div>
+      </div>
+      <div class="platform">
+        <span class="dot gray"></span>
+        <div class="meta">
+          <div class="plat-name">macOS</div>
+          <div class="plat-sub">Not started — pending iOS Phase 2</div>
+        </div>
+      </div>
+      <div class="platform">
+        <span class="dot gray"></span>
+        <div class="meta">
+          <div class="plat-name">Windows (Tauri)</div>
+          <div class="plat-sub">Not started — pending backend + iOS</div>
+        </div>
+      </div>
+      <div class="platform">
+        <span class="dot gray"></span>
+        <div class="meta">
+          <div class="plat-name">Android</div>
+          <div class="plat-sub">Deferred · awaiting EU/APAC signal</div>
+        </div>
+      </div>
+      <div class="platform">
+        <span class="dot green"></span>
+        <div class="meta">
+          <div class="plat-name">Web (marketing prototype)</div>
+          <div class="plat-sub">cowork/ — static HTML · no CI yet</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KANBAN: backlog / in-progress / shipped -->
+  <section>
+    <div class="section-head">
+      <h2>② Task board</h2>
+      <span class="note">Backlog from ROADMAP.md · "Done on branch" = committed but not yet merged to master</span>
+    </div>
+    <div class="kanban">
+
+      <!-- BACKLOG -->
+      <div class="lane">
+        <div class="lane-head">
+          <h3>Backlog · not started</h3>
+          <span class="lane-count">15</span>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p0">P0</span>
+            <span class="task-title">Briefing extraction: PDF + DOCX parsing</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· finishes P0-1</span>
+          </div>
+          <div class="task-dep">current briefings.upload only decodes UTF-8. Need pypdf2 + python-docx + extraction worker (app/workers/ is empty).</div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p0">P0</span>
+            <span class="task-title">Briefings: persist extraction to DB/Redis (replace in-memory _extraction_cache)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· 1d est</span>
+          </div>
+          <div class="task-dep">app/api/briefings.py has a TODO on _extraction_cache — won't survive process restart.</div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p0">P0</span>
+            <span class="task-title">Briefings test suite (test_briefings.py)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· 1d est</span>
+          </div>
+          <div class="task-dep">Rule #2 in CLAUDE.md: every endpoint ships with a test. 3 endpoints are currently untested.</div>
+        </div>
+
+        <div class="task blocked">
+          <div class="task-head">
+            <span class="prio-chip prio-p0">P0</span>
+            <span class="task-title">iOS briefing-upload flow (file picker, upload, poll)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-ios">iOS</span>
+            <span>· 2d est</span>
+          </div>
+          <div class="task-dep">blocked by: iOS project doesn't exist yet</div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p0">P0</span>
+            <span class="task-title">Comms-team ROI calculator on landing page</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-web">web</span>
+            <span>· 1d est · P0-2</span>
+          </div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p0">P0</span>
+            <span class="task-title">"For comms teams" case study page</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-web">web</span>
+            <span>· 1d est · P0-2</span>
+          </div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p1">P1</span>
+            <span class="task-title">iOS Xcode project scaffold (Swift + SwiftUI multiplatform target)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-ios">iOS</span>
+            <span class="platform-tag tag-mac">macOS</span>
+            <span>· blocks all of P1-3</span>
+          </div>
+          <div class="task-dep">no ios/ folder in repo — Phase 2 cannot start until this lands</div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p1">P1</span>
+            <span class="task-title">Interview mode panel template (STAR rubric + JD paste-in)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span class="platform-tag tag-ios">iOS</span>
+            <span>· P1-1 · target 2026-05-19</span>
+          </div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p1">P1</span>
+            <span class="task-title">Moderator persona simulator (4 archetypes)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· P1-2 · target 2026-06-23</span>
+          </div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p1">P1</span>
+            <span class="task-title">iOS AVAudioEngine recorder + background entitlement</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-ios">iOS</span>
+            <span>· P1-3</span>
+          </div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p1">P1</span>
+            <span class="task-title">iOS StoreKit 2 + RevenueCat upgrade flow</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-ios">iOS</span>
+            <span>· P1-3</span>
+          </div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p1">P1</span>
+            <span class="task-title">Progress charts (4-dimension trend, last 10 takes)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-shared">shared</span>
+            <span>· P1-4 · target 2026-08-04</span>
+          </div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p2">P2</span>
+            <span class="task-title">Windows Tauri shell + MSIX packaging</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-win">Windows</span>
+            <span>· parallel with iOS Phase 2</span>
+          </div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p2">P2</span>
+            <span class="task-title">Pricing A/B test infra ($9.99 → $11.99)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· P2-1 · target 2026-09-01</span>
+          </div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p2">P2</span>
+            <span class="task-title">Live-call companion (Zoom / Teams / Meet overlay)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-mac">macOS</span>
+            <span class="platform-tag tag-win">Windows</span>
+            <span>· P2-2 · gated on iOS</span>
+          </div>
+        </div>
+
+        <div class="task">
+          <div class="task-head">
+            <span class="prio-chip prio-p3">P3</span>
+            <span class="task-title">Android Kotlin app scaffolding</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-android">Android</span>
+            <span>· P3-2 · awaiting signal</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- IN PROGRESS / ON BRANCH -->
+      <div class="lane">
+        <div class="lane-head">
+          <h3>Done on branch · not yet merged</h3>
+          <span class="lane-count">8</span>
+        </div>
+
+        <div class="task in-progress">
+          <div class="task-head">
+            <span class="prio-chip prio-p0">P0</span>
+            <span class="task-title">Briefing extraction endpoints (POST /upload, GET /:id, POST /:id/accept)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· P0-1 · happy path works · UTF-8 only</span>
+          </div>
+          <div class="task-dep">app/api/briefings.py, app/services/extraction.py — committed. Missing: PDF/DOCX, persistence, tests.</div>
+        </div>
+
+        <div class="task in-progress">
+          <div class="task-head">
+            <span class="prio-chip prio-p0">P0</span>
+            <span class="task-title">Clerk JWT auth: /auth/exchange + /auth/me + middleware</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· committed c2bdd77..8ba52ee</span>
+          </div>
+        </div>
+
+        <div class="task in-progress">
+          <div class="task-head">
+            <span class="prio-chip prio-p0">P0</span>
+            <span class="task-title">Usage ledger + scoring.charge() + /usage/current</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· services/usage.py 169 LOC · 5 tests</span>
+          </div>
+        </div>
+
+        <div class="task in-progress">
+          <div class="task-head">
+            <span class="prio-chip prio-p0">P0</span>
+            <span class="task-title">AI scoring service (Claude → Gemini fallback chain)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· services/scoring.py 135 LOC · routes through usage</span>
+          </div>
+        </div>
+
+        <div class="task in-progress">
+          <div class="task-head">
+            <span class="prio-chip prio-p0">P0</span>
+            <span class="task-title">Orgs + BYO keys + member mgmt (7 endpoints)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· P0-2 dependency landed on branch</span>
+          </div>
+          <div class="task-dep">Goes against the roadmap P2 classification — this is a P0-2 dependency, not a P2 feature.</div>
+        </div>
+
+        <div class="task in-progress">
+          <div class="task-head">
+            <span class="prio-chip prio-p0">P0</span>
+            <span class="task-title">Billing endpoints (Stripe checkout + booster + cancel)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· 4 endpoints · 5 tests · RevenueCat integration stub</span>
+          </div>
+        </div>
+
+        <div class="task in-progress">
+          <div class="task-head">
+            <span class="prio-chip prio-p1">P1</span>
+            <span class="task-title">Panels + Questions CRUD (9 endpoints)</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· 10 tests</span>
+          </div>
+        </div>
+
+        <div class="task in-progress">
+          <div class="task-head">
+            <span class="prio-chip prio-base" style="color: var(--text-muted); background: var(--surface-2); border: 1px solid var(--border-soft);">Base</span>
+            <span class="task-title">Takes CRUD + finalize + transcription service</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-backend">backend</span>
+            <span>· 3 endpoints · 4 tests</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHIPPED (on master) -->
+      <div class="lane">
+        <div class="lane-head">
+          <h3>Shipped · on master</h3>
+          <span class="lane-count">1</span>
+        </div>
+
+        <div class="task shipped">
+          <div class="task-head">
+            <span class="prio-chip prio-base" style="color: var(--text-muted); background: var(--surface-2); border: 1px solid var(--border-soft);">Base</span>
+            <span class="task-title">Initial commit (3f59917) — repo init, .gitignore, README</span>
+          </div>
+          <div class="task-meta">
+            <span class="platform-tag tag-shared">meta</span>
+            <span>· 2026-04-20 22:56</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px; padding: 12px 14px; background: var(--bg-3); border: 1px dashed var(--border-soft); border-radius: 8px; font-size: 11px; color: var(--text-muted); line-height: 1.55;">
+          <strong style="color: var(--text-2);">Note:</strong> 7 additional commits (2,765 LOC of app code + 674 LOC of tests + Docker + CI + migrations) are on <code>feat/backend-scaffolding</code>. Per CLAUDE.md's ship definition, none are "shipped" until merged to master and deployed.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEST STATUS -->
+  <section>
+    <div class="section-head">
+      <h2>③ Test suites</h2>
+      <span class="note">Collected by grep · not run in CI yet (no PR has triggered the workflow)</span>
+    </div>
+    <div class="tests">
+      <div class="test-card">
+        <h4><span class="d amber"></span>Backend · pytest (uncommitted on CI)</h4>
+        <div class="test-row"><span class="label">Collected</span><span class="val">33 tests / 7 files</span></div>
+        <div class="test-row"><span class="label">test_billing.py</span><span class="val">5</span></div>
+        <div class="test-row"><span class="label">test_panels.py</span><span class="val">6</span></div>
+        <div class="test-row"><span class="label">test_pricing.py</span><span class="val">6</span></div>
+        <div class="test-row"><span class="label">test_questions.py</span><span class="val">4</span></div>
+        <div class="test-row"><span class="label">test_takes.py</span><span class="val">4</span></div>
+        <div class="test-row"><span class="label">test_usage.py</span><span class="val">5</span></div>
+        <div class="test-row"><span class="label">test_health.py</span><span class="val">2</span></div>
+        <div class="test-row"><span class="label">test_briefings.py</span><span class="val bad">missing — P0 gap</span></div>
+      </div>
+      <div class="test-card">
+        <h4><span class="d amber"></span>CI pipeline</h4>
+        <div class="test-row"><span class="label">Workflow</span><span class="val">.github/workflows/backend.yml</span></div>
+        <div class="test-row"><span class="label">Triggers</span><span class="val">push to main/feat/**/fix/**</span></div>
+        <div class="test-row"><span class="label">Lint</span><span class="val">ruff + mypy</span></div>
+        <div class="test-row"><span class="label">Services</span><span class="val">Postgres 15 + Redis 7</span></div>
+        <div class="test-row"><span class="label">Runs to date</span><span class="val warn">0 — branch not pushed to remote</span></div>
+      </div>
+      <div class="test-card">
+        <h4><span class="d gray"></span>iOS / macOS</h4>
+        <div class="test-row"><span class="label">Xcode project</span><span class="val" style="color: var(--text-faint);">not yet created</span></div>
+        <div class="test-row"><span class="label">Tests</span><span class="val" style="color: var(--text-faint);">0</span></div>
+      </div>
+      <div class="test-card">
+        <h4><span class="d gray"></span>Windows / Android / Web</h4>
+        <div class="test-row"><span class="label">Status</span><span class="val" style="color: var(--text-faint);">not started</span></div>
+        <div class="test-row"><span class="label">Note</span><span class="val" style="color: var(--text-faint);">cowork/ prototype is static HTML, no test harness</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILT VS MISSING -->
+  <section>
+    <div class="section-head">
+      <h2>④ Backend module inventory</h2>
+      <span class="note">Grounded in <code>backend/app/</code> · LOC counts are actual</span>
+    </div>
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+        <thead>
+          <tr style="background: var(--bg-3);">
+            <th style="text-align: left; padding: 11px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); border-bottom: 1px solid var(--border);">Module</th>
+            <th style="text-align: left; padding: 11px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); border-bottom: 1px solid var(--border);">Path</th>
+            <th style="text-align: right; padding: 11px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); border-bottom: 1px solid var(--border);">Endpoints</th>
+            <th style="text-align: right; padding: 11px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); border-bottom: 1px solid var(--border);">Tests</th>
+            <th style="text-align: left; padding: 11px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); border-bottom: 1px solid var(--border);">Status</th>
+          </tr>
+        </thead>
+        <tbody style="font-variant-numeric: tabular-nums;">
+          <tr><td style="padding: 10px 14px; color: #fff; border-bottom: 1px solid var(--border-hair);">auth</td><td style="padding: 10px 14px; color: var(--text-muted); border-bottom: 1px solid var(--border-hair);">app/api/auth.py</td><td style="padding: 10px 14px; text-align: right; color: var(--text-2); border-bottom: 1px solid var(--border-hair);">2</td><td style="padding: 10px 14px; text-align: right; color: var(--warning); border-bottom: 1px solid var(--border-hair);">0</td><td style="padding: 10px 14px; color: var(--text-2); border-bottom: 1px solid var(--border-hair);">needs test_auth.py</td></tr>
+          <tr><td style="padding: 10px 14px; color: #fff; border-bottom: 1px solid var(--border-hair);">billing</td><td style="padding: 10px 14px; color: var(--text-muted); border-bottom: 1px solid var(--border-hair);">app/api/billing.py</td><td style="padding: 10px 14px; text-align: right; color: var(--text-2); border-bottom: 1px solid var(--border-hair);">4</td><td style="padding: 10px 14px; text-align: right; color: var(--success); border-bottom: 1px solid var(--border-hair);">5</td><td style="padding: 10px 14px; color: var(--success); border-bottom: 1px solid var(--border-hair);">covered</td></tr>
+          <tr><td style="padding: 10px 14px; color: #fff; border-bottom: 1px solid var(--border-hair);">briefings</td><td style="padding: 10px 14px; color: var(--text-muted); border-bottom: 1px solid var(--border-hair);">app/api/briefings.py</td><td style="padding: 10px 14px; text-align: right; color: var(--text-2); border-bottom: 1px solid var(--border-hair);">3</td><td style="padding: 10px 14px; text-align: right; color: var(--danger); border-bottom: 1px solid var(--border-hair);">0</td><td style="padding: 10px 14px; color: var(--danger); border-bottom: 1px solid var(--border-hair);">P0 — add tests + PDF/DOCX</td></tr>
+          <tr><td style="padding: 10px 14px; color: #fff; border-bottom: 1px solid var(--border-hair);">health</td><td style="padding: 10px 14px; color: var(--text-muted); border-bottom: 1px solid var(--border-hair);">app/api/health.py</td><td style="padding: 10px 14px; text-align: right; color: var(--text-2); border-bottom: 1px solid var(--border-hair);">2</td><td style="padding: 10px 14px; text-align: right; color: var(--success); border-bottom: 1px solid var(--border-hair);">2</td><td style="padding: 10px 14px; color: var(--success); border-bottom: 1px solid var(--border-hair);">covered</td></tr>
+          <tr><td style="padding: 10px 14px; color: #fff; border-bottom: 1px solid var(--border-hair);">orgs (+BYO keys)</td><td style="padding: 10px 14px; color: var(--text-muted); border-bottom: 1px solid var(--border-hair);">app/api/orgs.py</td><td style="padding: 10px 14px; text-align: right; color: var(--text-2); border-bottom: 1px solid var(--border-hair);">7</td><td style="padding: 10px 14px; text-align: right; color: var(--warning); border-bottom: 1px solid var(--border-hair);">0</td><td style="padding: 10px 14px; color: var(--warning); border-bottom: 1px solid var(--border-hair);">P0-2 dep · needs tests</td></tr>
+          <tr><td style="padding: 10px 14px; color: #fff; border-bottom: 1px solid var(--border-hair);">panels</td><td style="padding: 10px 14px; color: var(--text-muted); border-bottom: 1px solid var(--border-hair);">app/api/panels.py</td><td style="padding: 10px 14px; text-align: right; color: var(--text-2); border-bottom: 1px solid var(--border-hair);">5</td><td style="padding: 10px 14px; text-align: right; color: var(--success); border-bottom: 1px solid var(--border-hair);">6</td><td style="padding: 10px 14px; color: var(--success); border-bottom: 1px solid var(--border-hair);">covered</td></tr>
+          <tr><td style="padding: 10px 14px; color: #fff; border-bottom: 1px solid var(--border-hair);">questions</td><td style="padding: 10px 14px; color: var(--text-muted); border-bottom: 1px solid var(--border-hair);">app/api/questions.py</td><td style="padding: 10px 14px; text-align: right; color: var(--text-2); border-bottom: 1px solid var(--border-hair);">4</td><td style="padding: 10px 14px; text-align: right; color: var(--success); border-bottom: 1px solid var(--border-hair);">4</td><td style="padding: 10px 14px; color: var(--success); border-bottom: 1px solid var(--border-hair);">covered</td></tr>
+          <tr><td style="padding: 10px 14px; color: #fff; border-bottom: 1px solid var(--border-hair);">takes</td><td style="padding: 10px 14px; color: var(--text-muted); border-bottom: 1px solid var(--border-hair);">app/api/takes.py</td><td style="padding: 10px 14px; text-align: right; color: var(--text-2); border-bottom: 1px solid var(--border-hair);">3</td><td style="padding: 10px 14px; text-align: right; color: var(--success); border-bottom: 1px solid var(--border-hair);">4</td><td style="padding: 10px 14px; color: var(--success); border-bottom: 1px solid var(--border-hair);">covered</td></tr>
+          <tr><td style="padding: 10px 14px; color: #fff; border-bottom: 1px solid var(--border-hair);">usage</td><td style="padding: 10px 14px; color: var(--text-muted); border-bottom: 1px solid var(--border-hair);">app/api/usage_routes.py</td><td style="padding: 10px 14px; text-align: right; color: var(--text-2); border-bottom: 1px solid var(--border-hair);">1</td><td style="padding: 10px 14px; text-align: right; color: var(--success); border-bottom: 1px solid var(--border-hair);">5</td><td style="padding: 10px 14px; color: var(--success); border-bottom: 1px solid var(--border-hair);">covered</td></tr>
+          <tr><td style="padding: 10px 14px; color: #fff;">webhooks</td><td style="padding: 10px 14px; color: var(--text-muted);">app/api/webhooks.py</td><td style="padding: 10px 14px; text-align: right; color: var(--text-2);">3</td><td style="padding: 10px 14px; text-align: right; color: var(--warning);">0</td><td style="padding: 10px 14px; color: var(--warning);">Stripe/RevenueCat/Clerk — needs signature tests</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- GIT VELOCITY -->
+  <section>
+    <div class="section-head">
+      <h2>⑤ Git activity (feat/backend-scaffolding)</h2>
+      <span class="note">Real commit log · this is what was actually built</span>
+    </div>
+    <div class="velocity">
+      <div class="vel-row">
+        <span class="vel-name" style="font-family: monospace; font-size: 11px;">3f59917</span>
+        <div style="color: var(--text-2);">Initial commit</div>
+        <span class="vel-val">Apr 20 22:56</span>
+      </div>
+      <div class="vel-row">
+        <span class="vel-name" style="font-family: monospace; font-size: 11px;">c2bdd77</span>
+        <div style="color: var(--text-2);">feat: backend scaffolding, config, DB models</div>
+        <span class="vel-val">Apr 20 23:04</span>
+      </div>
+      <div class="vel-row">
+        <span class="vel-name" style="font-family: monospace; font-size: 11px;">334c7b0</span>
+        <div style="color: var(--text-2);">feat: Pydantic schemas and business logic services</div>
+        <span class="vel-val">Apr 20 23:04</span>
+      </div>
+      <div class="vel-row">
+        <span class="vel-name" style="font-family: monospace; font-size: 11px;">94b031e</span>
+        <div style="color: var(--text-2);">feat: third-party integrations layer</div>
+        <span class="vel-val">Apr 20 23:05</span>
+      </div>
+      <div class="vel-row">
+        <span class="vel-name" style="font-family: monospace; font-size: 11px;">8ba52ee</span>
+        <div style="color: var(--text-2);">feat: API routes, app factory, middleware</div>
+        <span class="vel-val">Apr 20 23:05</span>
+      </div>
+      <div class="vel-row">
+        <span class="vel-name" style="font-family: monospace; font-size: 11px;">0df6d23</span>
+        <div style="color: var(--text-2);">feat: Alembic migration config + initial schema</div>
+        <span class="vel-val">Apr 20 23:07</span>
+      </div>
+      <div class="vel-row">
+        <span class="vel-name" style="font-family: monospace; font-size: 11px;">bce5c0b</span>
+        <div style="color: var(--text-2);">test: add test suite with fixtures + coverage</div>
+        <span class="vel-val">Apr 21 07:59</span>
+      </div>
+      <div class="vel-row">
+        <span class="vel-name" style="font-family: monospace; font-size: 11px;">265f691</span>
+        <div style="color: var(--text-2);">chore: Docker, docker-compose, GH Actions, CLAUDE.md</div>
+        <span class="vel-val">Apr 21 08:00</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPEN PRS / BRANCHES -->
+  <section>
+    <div class="section-head">
+      <h2>⑥ Branches</h2>
+      <span class="note">No PRs have been opened yet · branch state from local git</span>
+    </div>
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+        <thead>
+          <tr style="background: var(--bg-3);">
+            <th style="text-align: left; padding: 11px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); border-bottom: 1px solid var(--border);">Branch</th>
+            <th style="text-align: left; padding: 11px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); border-bottom: 1px solid var(--border);">Tip</th>
+            <th style="text-align: right; padding: 11px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); border-bottom: 1px solid var(--border);">Commits ahead</th>
+            <th style="text-align: center; padding: 11px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); border-bottom: 1px solid var(--border);">CI</th>
+            <th style="text-align: left; padding: 11px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); border-bottom: 1px solid var(--border);">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding: 11px 14px; color: #fff; border-bottom: 1px solid var(--border-hair);"><code>feat/backend-scaffolding</code></td><td style="padding: 11px 14px; color: var(--text-muted); border-bottom: 1px solid var(--border-hair); font-family: monospace; font-size: 11px;">265f691 chore: Docker + CI</td><td style="padding: 11px 14px; text-align: right; color: var(--text-2); border-bottom: 1px solid var(--border-hair);">7</td><td style="padding: 11px 14px; text-align: center; border-bottom: 1px solid var(--border-hair);"><span class="pill pill-warning">⚠ never run</span></td><td style="padding: 11px 14px; color: var(--text-2); border-bottom: 1px solid var(--border-hair);">Push to remote → open PR</td></tr>
+          <tr><td style="padding: 11px 14px; color: #fff;"><code>master</code></td><td style="padding: 11px 14px; color: var(--text-muted); font-family: monospace; font-size: 11px;">3f59917 Initial commit</td><td style="padding: 11px 14px; text-align: right; color: var(--text-muted);">0</td><td style="padding: 11px 14px; text-align: center;"><span class="pill" style="background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border-soft);">—</span></td><td style="padding: 11px 14px; color: var(--text-muted);">Target for first merge</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- LEGEND / NEXT STEPS -->
+  <section>
+    <div class="section-head">
+      <h2>⑦ Next ready-to-start tasks</h2>
+      <span class="note">Picked by the daily check-in based on dependencies unblocked + priority</span>
+    </div>
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px;">
+      <ol style="list-style: decimal; padding-left: 22px; color: var(--text-2); font-size: 14px; line-height: 1.8;">
+        <li><strong style="color: #fff;">Push <code>feat/backend-scaffolding</code> to remote and open a PR to master.</strong> Nothing else in this list matters until CI turns green on the backend work that already exists.</li>
+        <li><strong style="color: #fff;">Add <code>tests/test_briefings.py</code>.</strong> Three endpoints (<code>/briefings/upload</code>, GET, accept) have zero test coverage — violates CLAUDE.md rule #2. Add at least one test per endpoint before the PR merges.</li>
+        <li><strong style="color: #fff;">Add <code>tests/test_auth.py</code> and <code>tests/test_orgs.py</code>.</strong> Same rule #2 gap — auth (2 endpoints) and orgs (7 endpoints incl. BYO keys) are untested.</li>
+        <li><strong style="color: #fff;">Finish P0-1: add PDF + DOCX parsing to briefing upload.</strong> Current code only UTF-8 decodes the upload body. Needs <code>pypdf</code> + <code>python-docx</code> + a background worker (<code>app/workers/</code> is empty).</li>
+        <li><strong style="color: #fff;">Replace the in-memory <code>_extraction_cache</code></strong> in briefings.py with Redis or a DB table — won't survive a restart as-is.</li>
+        <li><strong style="color: #fff;">Create the iOS Xcode project.</strong> Phase 2 hasn't started. No <code>ios/</code> folder exists. This blocks every P1 iOS task.</li>
+        <li><strong style="color: #fff;">Ship P0-2 landing assets.</strong> Comms-team ROI calculator + case study page in <code>cowork/</code> — can run in parallel to backend review.</li>
+      </ol>
+    </div>
+  </section>
+
+  <div style="margin-top: 28px; padding: 16px 22px; background: var(--surface); border: 1px dashed var(--border-soft); border-radius: 10px; font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+    <strong style="color: var(--text-2);">How this dashboard stays current:</strong> A scheduled task (<code>talq-dev-dashboard-refresh</code>) runs daily at 07:10 local. It reads <a href="docs/ROADMAP.md" style="color: var(--accent-2);">ROADMAP.md</a> as the source of truth for features, then cross-checks against the real repo at <code>~/dev/Talq</code>: <code>git log</code> for commits, <code>grep @router</code> for endpoints, <code>grep "def test_"</code> for tests, <code>git branch</code> for branch state. All numbers on this page are derived, not mocked. To refresh manually, trigger the task from the Scheduled sidebar.
+  </div>
+
+</div>
+
+</body>
+</html>

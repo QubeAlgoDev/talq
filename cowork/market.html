@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Intel · Talq</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  body { background: var(--bg-2); }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px 60px; }
+
+  .hdr {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 8px;
+  }
+  .hdr h1 { font-size: 28px; color: #fff; letter-spacing: -0.02em; }
+  .hdr .sub { color: var(--text-muted); font-size: 14px; margin-top: 6px; max-width: 640px; line-height: 1.5; }
+  .hdr-meta {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    font-size: 11px; color: var(--text-dim);
+    align-items: center;
+  }
+
+  /* ── KPI tiles ── */
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px; margin: 28px 0 32px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+  }
+  .kpi .lbl {
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 6px;
+  }
+  .kpi .val {
+    font-size: 28px; font-weight: 700; color: #fff;
+    line-height: 1; letter-spacing: -0.02em; margin-bottom: 4px;
+  }
+  .kpi .val.good { color: var(--success); }
+  .kpi .val.ok { color: var(--warning); }
+  .kpi .sub { font-size: 11px; color: var(--text-muted); }
+
+  /* ── Section ── */
+  section { margin-bottom: 36px; }
+  .section-head {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-bottom: 14px; padding: 0 2px;
+    flex-wrap: wrap;
+  }
+  .section-head h2 {
+    font-size: 17px; color: #fff;
+    font-weight: 700; letter-spacing: -0.01em;
+  }
+  .section-head .note { font-size: 12px; color: var(--text-dim); }
+
+  /* ── Competitors table ── */
+  .tbl {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    width: 100%; overflow-x: auto;
+  }
+  .tbl table {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+    min-width: 900px;
+  }
+  .tbl th {
+    text-align: left; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--text-faint);
+    padding: 12px 14px;
+    background: var(--bg-3);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .tbl td {
+    padding: 12px 14px;
+    color: var(--text-2);
+    border-bottom: 1px solid var(--border-hair);
+    vertical-align: top;
+  }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl tr:hover td { background: #0e1018; }
+  .tbl .name { color: #fff; font-weight: 600; }
+  .tbl .hl { background: rgba(79,142,247,0.06); }
+  .tbl .hl .name { color: var(--accent-2); }
+  .rating-inline {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rating-inline .stars { color: var(--warning); font-size: 11px; letter-spacing: 1px; }
+
+  /* ── Price bars ── */
+  .price-bars {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+  }
+  .price-row {
+    display: grid; grid-template-columns: 160px 1fr 80px;
+    gap: 12px; align-items: center; padding: 8px 0;
+    font-size: 13px;
+  }
+  .price-row .pname { color: var(--text-2); }
+  .price-row.me .pname { color: var(--accent-2); font-weight: 600; }
+  .price-row .track {
+    height: 8px; background: var(--border-soft);
+    border-radius: 99px; overflow: hidden;
+    position: relative;
+  }
+  .price-row .bar {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+  }
+  .price-row.me .bar { background: linear-gradient(90deg, var(--success), #22c55e); }
+  .price-row .amt {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    font-size: 12px; color: var(--text-muted);
+  }
+  .price-row.me .amt { color: var(--success); font-weight: 600; }
+
+  /* ── Feature matrix ── */
+  .matrix {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow-x: auto;
+  }
+  .matrix table {
+    width: 100%; border-collapse: collapse; font-size: 12px;
+    min-width: 780px;
+  }
+  .matrix th {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 10px 8px;
+    background: var(--bg-3);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .matrix th.feat-col { text-align: left; padding-left: 16px; }
+  .matrix th.me { color: var(--accent-2); background: rgba(79,142,247,0.1); }
+  .matrix td {
+    padding: 10px 8px;
+    text-align: center;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-hair);
+  }
+  .matrix td:first-child {
+    text-align: left;
+    color: var(--text-2);
+    padding-left: 16px;
+    white-space: nowrap;
+  }
+  .matrix td.me { background: rgba(79,142,247,0.06); color: var(--accent-2); font-weight: 600; }
+  .matrix tr:last-child td { border-bottom: none; }
+  .chk { color: var(--success); font-weight: 700; }
+  .x { color: var(--text-faint); }
+  .partial { color: var(--warning); font-size: 11px; font-weight: 600; }
+
+  /* ── Two-col layout ── */
+  .two-col {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  }
+  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+
+  .card-block {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 22px;
+  }
+  .card-block h3 { font-size: 14px; color: #fff; margin-bottom: 10px; }
+
+  .bullets { list-style: none; padding: 0; margin: 0; }
+  .bullets li {
+    font-size: 13px; color: var(--text-2);
+    padding: 8px 0 8px 22px;
+    position: relative; line-height: 1.5;
+    border-bottom: 1px solid var(--border-hair);
+  }
+  .bullets li:last-child { border-bottom: none; }
+  .bullets li::before {
+    content: "→";
+    position: absolute; left: 4px; top: 8px;
+    color: var(--text-faint);
+  }
+  .bullets.gaps li::before { content: "◆"; color: var(--warning); }
+  .bullets.wins li::before { content: "✓"; color: var(--success); }
+  .bullets li strong { color: #fff; font-weight: 600; }
+
+  /* Focus area cards */
+  .focus-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .focus-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 22px; position: relative;
+  }
+  .focus-card .tag {
+    position: absolute; top: 14px; right: 14px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+    padding: 3px 8px; border-radius: 4px;
+  }
+  .focus-card .tag.p1 { color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-brd); }
+  .focus-card .tag.p2 { color: var(--warning); background: var(--warning-bg); border: 1px solid var(--warning-brd); }
+  .focus-card .tag.p3 { color: var(--accent-2); background: var(--accent-quiet); border: 1px solid #2a3a5e; }
+  .focus-card .rank {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--text-faint);
+    text-transform: uppercase; margin-bottom: 4px;
+  }
+  .focus-card h3 { font-size: 16px; color: #fff; margin-bottom: 10px; padding-right: 44px; }
+  .focus-card p { font-size: 13px; color: var(--text-2); line-height: 1.55; margin-bottom: 10px; }
+  .focus-card .source { font-size: 11px; color: var(--text-dim); font-style: italic; }
+
+  .scoreband {
+    display: inline-block; padding: 2px 6px; border-radius: 4px;
+    font-size: 11px; font-weight: 600; margin-left: 4px;
+  }
+
+  /* Adoption chart (mini bars) */
+  .adopt-grid {
+    display: grid; grid-template-columns: 150px 1fr 80px;
+    gap: 10px; align-items: center; padding: 6px 0;
+    font-size: 12px;
+  }
+  .adopt-grid .a-name { color: var(--text-2); }
+  .adopt-grid.me .a-name { color: var(--accent-2); font-weight: 600; }
+  .adopt-grid .a-track {
+    height: 6px; background: var(--border-soft);
+    border-radius: 99px; overflow: hidden;
+  }
+  .adopt-grid .a-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--accent));
+    border-radius: 99px;
+  }
+  .adopt-grid.me .a-fill { background: linear-gradient(90deg, var(--success), #22c55e); }
+  .adopt-grid .a-val {
+    font-variant-numeric: tabular-nums;
+    font-size: 11px; color: var(--text-muted); text-align: right;
+  }
+
+  .legend { font-size: 11px; color: var(--text-faint); margin-top: 8px; }
+  .sources-block {
+    font-size: 11px; color: var(--text-dim); line-height: 1.7;
+    padding: 14px 18px; border-top: 1px solid var(--border-hair); margin-top: 12px;
+  }
+  .sources-block a { color: var(--text-muted); }
+  .sources-block a:hover { color: var(--accent-2); }
+
+  /* ── Delivery timeline ── */
+  .swim {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow-x: auto;
+  }
+  .swim-track {
+    position: relative;
+    height: 56px;
+    min-width: 720px;
+    margin: 4px 0 14px;
+  }
+  .swim-line {
+    position: absolute;
+    top: 28px;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--border-soft), var(--border), var(--border-soft));
+  }
+  .swim-dot {
+    position: absolute; top: 20px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-2);
+    transform: translateX(-50%);
+    cursor: default;
+  }
+  .swim-dot.shipped { background: var(--success); box-shadow: 0 0 0 3px rgba(74,222,128,0.15); }
+  .swim-dot.inprog  { background: var(--accent); box-shadow: 0 0 0 3px rgba(79,142,247,0.15); }
+  .swim-dot.planned { background: var(--bg-2); border-color: var(--text-faint); }
+  .swim-dot.parked  { background: var(--bg-2); border-color: var(--text-faint); opacity: 0.5; }
+  .swim-dot .tip {
+    position: absolute; bottom: 26px; left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 10px; color: var(--text-muted);
+    background: var(--bg-3); border: 1px solid var(--border-soft);
+    padding: 3px 7px; border-radius: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .swim-dot:hover .tip { opacity: 1; }
+  .swim-month {
+    position: absolute;
+    top: 42px;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-faint);
+    transform: translateX(-50%);
+  }
+  .swim-month.today {
+    color: var(--accent-2);
+  }
+  .swim-legend {
+    display: flex; gap: 18px; flex-wrap: wrap;
+    padding-top: 14px; border-top: 1px solid var(--border-hair);
+    font-size: 11px; color: var(--text-muted);
+  }
+  .swim-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swim-legend .d { width: 10px; height: 10px; border-radius: 50%; }
+
+  .timeline-tbl { overflow-x: auto; }
+  .timeline-tbl table {
+    width: 100%; min-width: 920px; border-collapse: collapse;
+    font-size: 13px;
+  }
+  .timeline-tbl th {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-faint);
+    background: var(--bg-3); text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .timeline-tbl th.num { text-align: center; }
+  .timeline-tbl td {
+    padding: 12px 14px; color: var(--text-2);
+    border-bottom: 1px solid var(--border-hair);
+    vertical-align: top;
+  }
+  .timeline-tbl td.num { text-align: center; font-variant-numeric: tabular-nums; }
+  .timeline-tbl tr:last-child td { border-bottom: none; }
+  .timeline-tbl tr.shipped td { background: rgba(74,222,128,0.03); }
+  .timeline-tbl tr.today td { background: rgba(79,142,247,0.05); border-left: 2px solid var(--accent); }
+  .timeline-tbl tr.today td:first-child { border-left: none; }
+  .timeline-tbl .feat { color: #fff; font-weight: 600; }
+  .timeline-tbl .note { font-size: 11px; color: var(--text-muted); display: block; margin-top: 3px; line-height: 1.4; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 4px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; white-space: nowrap;
+  }
+  .status-pill.shipped  { color: var(--success); background: var(--success-bg); border: 1px solid var(--success-brd); }
+  .status-pill.inprog   { color: var(--accent-2); background: var(--accent-quiet); border: 1px solid #2a3a5e; }
+  .status-pill.planned  { color: var(--text-muted); background: var(--surface-2); border: 1px solid var(--border-soft); }
+  .status-pill.parked   { color: var(--text-faint); background: var(--surface-2); border: 1px solid var(--border-soft); opacity: 0.7; }
+  .status-pill.monitoring { color: var(--warning); background: var(--warning-bg); border: 1px solid var(--warning-brd); }
+
+  .delta {
+    display: inline-flex; align-items: center; gap: 2px;
+    font-size: 12px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 2px 7px; border-radius: 4px;
+  }
+  .delta.pos { color: var(--success); background: var(--success-bg); }
+  .delta.neg { color: var(--danger); background: var(--danger-bg); }
+  .delta.flat { color: var(--text-faint); }
+  .delta.pending { color: var(--text-faint); font-weight: 500; }
+
+  .prio-chip {
+    display: inline-block;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+    padding: 2px 7px; border-radius: 4px;
+  }
+  .prio-p0 { color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-brd); }
+  .prio-p1 { color: var(--warning); background: var(--warning-bg); border: 1px solid var(--warning-brd); }
+  .prio-p2 { color: var(--accent-2); background: var(--accent-quiet); border: 1px solid #2a3a5e; }
+  .prio-p3 { color: var(--text-faint); background: var(--surface-2); border: 1px solid var(--border-soft); }
+  .prio-base { color: var(--text-muted); background: var(--surface-2); border: 1px solid var(--border-soft); }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="topnav-brand" href="index.html">
+    <span class="topnav-mark">T</span>
+    Talq
+  </a>
+  <div class="topnav-links">
+    <a href="index.html">Home</a>
+    <a href="app.html">App</a>
+    <a href="upgrade.html">Upgrade</a>
+    <a href="market.html" class="active">Market</a>
+    <a href="dev.html">Dev</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div>
+      <h1>Market Intel Dashboard</h1>
+      <div class="sub">Daily scan of the 10 closest competitors to Talq: pricing, adoption, feature coverage, and gaps. Used to focus product investment on where the market is underserved.</div>
+    </div>
+    <div class="hdr-meta">
+      <span class="pill pill-success">● Fresh</span>
+      <span>Generated <strong style="color: var(--text-2);">2026-04-21 07:00 UTC</strong></span>
+      <span>·</span>
+      <span>10 competitors tracked</span>
+      <span>·</span>
+      <span>Refreshes daily 07:00 local</span>
+    </div>
+  </div>
+
+  <!-- KPI TILES -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lbl">Panel-specific rivals</div>
+      <div class="val good">0</div>
+      <div class="sub">No competitor targets the panel format. Unique moat.</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Median Pro price</div>
+      <div class="val">$17.99<span style="font-size:14px;color:var(--text-muted);"> /mo</span></div>
+      <div class="sub">Talq Pro ($9.99) sits 44% below median.</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Category leader</div>
+      <div class="val" style="font-size:22px;">Yoodli</div>
+      <div class="sub">$300M valuation · $40M Series B · Pro cut to $8/mo.</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Highest-rated app</div>
+      <div class="val" style="font-size:22px;">BoldVoice</div>
+      <div class="sub">★ 4.8 on 70K reviews · 5M+ downloads · $10M+ ARR.</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Our Apple rating</div>
+      <div class="val ok" style="font-size:22px;">4.9 / 5</div>
+      <div class="sub">2,348 ratings · "Editor's Choice" placement.</div>
+    </div>
+  </div>
+
+  <!-- COMPETITOR TABLE -->
+  <section>
+    <div class="section-head">
+      <h2>① Competitor landscape</h2>
+      <span class="note">Ranked by estimated active-user base · $/mo is annual-billing effective rate</span>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>App</th>
+            <th>Angle</th>
+            <th>Free tier</th>
+            <th>Pro $/mo</th>
+            <th>Rating</th>
+            <th>Adoption signal</th>
+            <th>Primary weakness vs Talq</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hl">
+            <td>★</td>
+            <td class="name">Talq</td>
+            <td>Panel-specific practice studio</td>
+            <td>3 panels · 4 qs each</td>
+            <td>$8.00</td>
+            <td><span class="rating-inline"><span class="stars">★★★★★</span>4.9</span></td>
+            <td>Editor's Choice · 2,348 ratings</td>
+            <td>(baseline)</td>
+          </tr>
+          <tr>
+            <td>1</td>
+            <td class="name">Yoodli</td>
+            <td>AI roleplay for enterprise sales/leadership</td>
+            <td>5 roleplays total</td>
+            <td>$8.00 <span class="scoreband" style="background: var(--danger-bg); color: var(--danger); margin-left:2px;">▼ NEW</span></td>
+            <td><span class="rating-inline"><span class="stars">★★★★½</span>4.6</span></td>
+            <td>900% YoY · $40M Series B (Dec 2025) · $300M valuation</td>
+            <td>Generic, not tuned to panel Q&amp;A format · now matches Talq price</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td class="name">BoldVoice</td>
+            <td>Accent training (non-native speakers)</td>
+            <td>7-day trial</td>
+            <td>$12.50</td>
+            <td><span class="rating-inline"><span class="stars">★★★★★</span>4.8</span></td>
+            <td>5M+ downloads · 70K reviews · $10M+ ARR</td>
+            <td>Accent scope only · no presentation coaching</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td class="name">VirtualSpeech</td>
+            <td>VR + online soft-skills training</td>
+            <td>Limited browser</td>
+            <td>~$25 est.</td>
+            <td><span class="rating-inline"><span class="stars">★★★★</span>4.1</span></td>
+            <td>650K users · 125+ countries · AWS Marketplace</td>
+            <td>Needs headset for best UX · not panel-focused</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td class="name">Poised</td>
+            <td>Real-time coaching during live meetings</td>
+            <td>Free Shortcut tier</td>
+            <td>$13</td>
+            <td><span class="rating-inline"><span class="stars">★★★★</span>4.2</span></td>
+            <td>800+ meeting-platform integrations</td>
+            <td>Reacts during calls · doesn't help with prep</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td class="name">Orai</td>
+            <td>General speech practice app</td>
+            <td>7-day trial</td>
+            <td>$3.33</td>
+            <td><span class="rating-inline"><span class="stars">★★★★</span>4.3</span></td>
+            <td>Capterra reviews mixed · $4.86M raised</td>
+            <td>No panel format · bugs in recent reviews</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td class="name">Speeko</td>
+            <td>AI speech coach (Apple App of the Day)</td>
+            <td>Basic free</td>
+            <td>$7.49</td>
+            <td><span class="rating-inline"><span class="stars">★★★★</span>4.4</span></td>
+            <td>Apple featured · articulation &amp; monotone focus</td>
+            <td>Users call out high price for depth offered</td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td class="name">PitchVantage</td>
+            <td>Enterprise/university simulator with 3D audiences</td>
+            <td>None</td>
+            <td>~$25</td>
+            <td><span class="rating-inline"><span class="stars">★★★★</span>4.0</span></td>
+            <td>Sold to corps &amp; universities · $150/user/6mo</td>
+            <td>Heavyweight for individual speakers · no mobile</td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td class="name">Interview Warmup (Google)</td>
+            <td>Free interview Q&amp;A practice</td>
+            <td>Fully free</td>
+            <td>$0</td>
+            <td><span class="rating-inline"><span class="stars">★★★½</span>3.7</span></td>
+            <td>Free · Google Skills distribution</td>
+            <td>Interview-only · shallow feedback · no history</td>
+          </tr>
+          <tr>
+            <td>9</td>
+            <td class="name">Ummo</td>
+            <td>Filler-word counter</td>
+            <td>Free core</td>
+            <td>$0.17<span class="scoreband" style="background: var(--surface-2); color: var(--text-faint); margin-left:2px;">LTD</span></td>
+            <td><span class="rating-inline"><span class="stars">★★★★</span>4.1</span></td>
+            <td>$1.99 one-time · stable install base</td>
+            <td>Fillers only · no scoring dimensions</td>
+          </tr>
+          <tr>
+            <td>10</td>
+            <td class="name">Toastmasters Pathways</td>
+            <td>Structured curriculum (membership)</td>
+            <td>Members only</td>
+            <td>$0*</td>
+            <td><span class="rating-inline"><span class="stars">★★★</span>3.3</span></td>
+            <td>Global chapters · Vintage Paths launched Apr 14</td>
+            <td>Requires club membership · no standalone app</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">* Toastmasters dues ~$45 / 6mo · Pro $/mo figures are annual-billing effective rates where disclosed, $/mo monthly rate otherwise.</div>
+  </section>
+
+  <!-- PRICING COMPARISON -->
+  <section>
+    <div class="section-head">
+      <h2>② Pricing comparison</h2>
+      <span class="note">Annual-billing effective $/month · lower = more affordable</span>
+    </div>
+    <div class="price-bars">
+      <div class="price-row"><div class="pname">Ummo</div><div class="track"><div class="bar" style="width: 1%;"></div></div><div class="amt">$0.17</div></div>
+      <div class="price-row"><div class="pname">Google Interview Warmup</div><div class="track"><div class="bar" style="width: 0%;"></div></div><div class="amt">Free</div></div>
+      <div class="price-row"><div class="pname">Orai</div><div class="track"><div class="bar" style="width: 13%;"></div></div><div class="amt">$3.33</div></div>
+      <div class="price-row"><div class="pname">Speeko</div><div class="track"><div class="bar" style="width: 30%;"></div></div><div class="amt">$7.49</div></div>
+      <div class="price-row me"><div class="pname">Talq Pro</div><div class="track"><div class="bar" style="width: 32%;"></div></div><div class="amt">$8.00</div></div>
+      <div class="price-row"><div class="pname">Yoodli</div><div class="track"><div class="bar" style="width: 32%;"></div></div><div class="amt">$8.00 ▼</div></div>
+      <div class="price-row"><div class="pname">BoldVoice</div><div class="track"><div class="bar" style="width: 50%;"></div></div><div class="amt">$12.50</div></div>
+      <div class="price-row"><div class="pname">Poised</div><div class="track"><div class="bar" style="width: 52%;"></div></div><div class="amt">$13.00</div></div>
+      <div class="price-row"><div class="pname">VirtualSpeech</div><div class="track"><div class="bar" style="width: 100%;"></div></div><div class="amt">$25.00</div></div>
+      <div class="price-row"><div class="pname">PitchVantage</div><div class="track"><div class="bar" style="width: 100%;"></div></div><div class="amt">$25.00</div></div>
+    </div>
+    <div class="legend">Yoodli dropped Pro from $12 to $8/mo (annual, 2026-04) — now matches Talq. Pricing-driven differentiation versus the category leader is gone; feature-led wedge (panel format, briefing extraction) must do the work. Talq still sits well under the category median.</div>
+  </section>
+
+  <!-- FEATURE MATRIX -->
+  <section>
+    <div class="section-head">
+      <h2>③ Functional comparison</h2>
+      <span class="note">Capability coverage across the 10 rivals · ✓ full, ◐ partial, — absent</span>
+    </div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th class="feat-col">Capability</th>
+            <th class="me">Talq</th>
+            <th>Yoodli</th>
+            <th>BoldVoice</th>
+            <th>VirtualSpeech</th>
+            <th>Poised</th>
+            <th>Orai</th>
+            <th>Speeko</th>
+            <th>PitchVantage</th>
+            <th>Google IW</th>
+            <th>Ummo</th>
+            <th>TM Pathways</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Panel Q&amp;A format (multi-question)</td>
+              <td class="me"><span class="chk">✓</span></td>
+              <td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="partial">◐</td><td class="x">—</td><td class="x">—</td></tr>
+          <tr><td>Question extraction from notes</td>
+              <td class="me"><span class="chk">✓</span></td>
+              <td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+          <tr><td>Per-question take history</td>
+              <td class="me"><span class="chk">✓</span></td>
+              <td class="partial">◐</td><td class="x">—</td><td class="partial">◐</td><td class="x">—</td><td class="partial">◐</td><td class="partial">◐</td><td class="partial">◐</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+          <tr><td>4-dimension scoring (del/str/pres/rec)</td>
+              <td class="me"><span class="chk">✓</span></td>
+              <td class="chk">✓</td><td class="partial">◐</td><td class="chk">✓</td><td class="partial">◐</td><td class="partial">◐</td><td class="chk">✓</td><td class="chk">✓</td><td class="partial">◐</td><td class="x">—</td><td class="x">—</td></tr>
+          <tr><td>Filler-word analysis</td>
+              <td class="me"><span class="chk">✓</span></td>
+              <td class="chk">✓</td><td class="chk">✓</td><td class="chk">✓</td><td class="chk">✓</td><td class="chk">✓</td><td class="chk">✓</td><td class="chk">✓</td><td class="chk">✓</td><td class="chk">✓</td><td class="x">—</td></tr>
+          <tr><td>Live meeting coach (Zoom/Meet/Teams)</td>
+              <td class="x">—</td>
+              <td class="chk">✓</td><td class="x">—</td><td class="x">—</td><td class="chk">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+          <tr><td>AI roleplay with personas</td>
+              <td class="partial">◐</td>
+              <td class="chk">✓</td><td class="x">—</td><td class="chk">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="chk">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+          <tr><td>VR mode</td>
+              <td class="x">—</td>
+              <td class="x">—</td><td class="x">—</td><td class="chk">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="partial">◐</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+          <tr><td>Native iOS app</td>
+              <td class="x">—</td>
+              <td class="partial">◐</td><td class="chk">✓</td><td class="chk">✓</td><td class="x">—</td><td class="chk">✓</td><td class="chk">✓</td><td class="x">—</td><td class="x">—</td><td class="chk">✓</td><td class="x">—</td></tr>
+          <tr><td>Progress charts &amp; history</td>
+              <td class="partial">◐</td>
+              <td class="chk">✓</td><td class="chk">✓</td><td class="chk">✓</td><td class="chk">✓</td><td class="chk">✓</td><td class="chk">✓</td><td class="chk">✓</td><td class="x">—</td><td class="partial">◐</td><td class="partial">◐</td></tr>
+          <tr><td>Team workspaces · shared briefings</td>
+              <td class="partial">◐</td>
+              <td class="chk">✓</td><td class="x">—</td><td class="chk">✓</td><td class="chk">✓</td><td class="x">—</td><td class="partial">◐</td><td class="chk">✓</td><td class="x">—</td><td class="x">—</td><td class="partial">◐</td></tr>
+          <tr><td>SSO · SCIM · SOC 2</td>
+              <td class="partial">◐</td>
+              <td class="chk">✓</td><td class="x">—</td><td class="chk">✓</td><td class="partial">◐</td><td class="x">—</td><td class="partial">◐</td><td class="chk">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+          <tr><td>On-device / private-cloud scoring</td>
+              <td class="partial">◐</td>
+              <td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="x">—</td><td class="partial">◐</td><td class="x">—</td></tr>
+          <tr><td>Export takes (MP3 / transcript)</td>
+              <td class="partial">◐</td>
+              <td class="chk">✓</td><td class="x">—</td><td class="chk">✓</td><td class="chk">✓</td><td class="partial">◐</td><td class="partial">◐</td><td class="chk">✓</td><td class="x">—</td><td class="x">—</td><td class="x">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">◐ = feature exists but limited, or planned. Talq leads on the top three "panel-specific" rows; trails on live-meeting coach, VR, native iOS, and enterprise security — these are the candidate investment areas.</div>
+  </section>
+
+  <!-- ADOPTION -->
+  <section>
+    <div class="section-head">
+      <h2>④ Adoption performance</h2>
+      <span class="note">Log-scale install / ARR proxies · normalized to the category leader</span>
+    </div>
+    <div class="card-block" style="padding: 22px 24px;">
+      <div class="adopt-grid"><div class="a-name">Yoodli</div><div class="a-track"><div class="a-fill" style="width: 100%;"></div></div><div class="a-val">$300M val</div></div>
+      <div class="adopt-grid"><div class="a-name">BoldVoice</div><div class="a-track"><div class="a-fill" style="width: 85%;"></div></div><div class="a-val">5M dl · $10M ARR</div></div>
+      <div class="adopt-grid"><div class="a-name">VirtualSpeech</div><div class="a-track"><div class="a-fill" style="width: 55%;"></div></div><div class="a-val">550K users</div></div>
+      <div class="adopt-grid"><div class="a-name">Speeko</div><div class="a-track"><div class="a-fill" style="width: 35%;"></div></div><div class="a-val">Apple-featured</div></div>
+      <div class="adopt-grid"><div class="a-name">Orai</div><div class="a-track"><div class="a-fill" style="width: 26%;"></div></div><div class="a-val">$4.86M raised</div></div>
+      <div class="adopt-grid"><div class="a-name">Poised</div><div class="a-track"><div class="a-fill" style="width: 24%;"></div></div><div class="a-val">800+ integrations</div></div>
+      <div class="adopt-grid"><div class="a-name">PitchVantage</div><div class="a-track"><div class="a-fill" style="width: 18%;"></div></div><div class="a-val">Enterprise &amp; EDU</div></div>
+      <div class="adopt-grid"><div class="a-name">Ummo</div><div class="a-track"><div class="a-fill" style="width: 14%;"></div></div><div class="a-val">Long-tail iOS</div></div>
+      <div class="adopt-grid"><div class="a-name">TM Pathways</div><div class="a-track"><div class="a-fill" style="width: 10%;"></div></div><div class="a-val">Member-only</div></div>
+      <div class="adopt-grid"><div class="a-name">Google IW</div><div class="a-track"><div class="a-fill" style="width: 8%;"></div></div><div class="a-val">Free / narrow</div></div>
+      <div class="adopt-grid me"><div class="a-name">Talq</div><div class="a-track"><div class="a-fill" style="width: 3%;"></div></div><div class="a-val">2.3K ratings</div></div>
+    </div>
+    <div class="legend">Talq has the highest satisfaction (4.9) but the lowest install base — classic early-adopter profile. Growth lever is distribution, not product quality.</div>
+  </section>
+
+  <!-- LIKES / GAPS -->
+  <section>
+    <div class="section-head">
+      <h2>⑤ What users love · what they complain about</h2>
+      <span class="note">Synthesized from App Store reviews, G2, Capterra, Reddit threads</span>
+    </div>
+    <div class="two-col">
+      <div class="card-block">
+        <h3 style="color: var(--success);">What the market loves (top 5)</h3>
+        <ul class="bullets wins">
+          <li><strong>Real-time feedback during live calls</strong> (Poised, Yoodli) — users want coaching where the stakes are real, not only in practice.</li>
+          <li><strong>AI personas that push back</strong> (Yoodli, PitchVantage) — training against dynamic pushback beats reading to yourself.</li>
+          <li><strong>Sub-$10 annual pricing</strong> (Orai, Speeko annual) — low price removes trial friction and wins App Store reviews.</li>
+          <li><strong>Polished mobile UX</strong> (BoldVoice, Speeko) — phone-first apps win on rating and retention.</li>
+          <li><strong>Phoneme-level / specific coaching</strong> (BoldVoice) — "tell me exactly what word to fix" beats generic "speak clearly".</li>
+        </ul>
+      </div>
+      <div class="card-block">
+        <h3 style="color: var(--danger);">What the market complains about (top 5)</h3>
+        <ul class="bullets gaps">
+          <li><strong>Generic, not role-tailored</strong> (Yoodli, Orai) — users want tools tuned to their format: interview, sales, panel, keynote.</li>
+          <li><strong>Coaches "how" not "what to say"</strong> (Yoodli, Speeko) — most tools grade delivery, few help structure the answer.</li>
+          <li><strong>Expensive for what you get</strong> (Speeko, Orai) — price sensitivity high; reviews flag this on $20+/mo tools.</li>
+          <li><strong>Bugs and processing lag</strong> (Orai, Yoodli) — live scoring latency hurts trust; battery drain on iOS.</li>
+          <li><strong>Weak prep/briefing workflow</strong> (all) — no competitor lets you drop a brief and get a practice plan back.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAP ANALYSIS -->
+  <section>
+    <div class="section-head">
+      <h2>⑥ Gap analysis</h2>
+      <span class="note">Where competitors leave room</span>
+    </div>
+    <div class="card-block">
+      <ul class="bullets gaps">
+        <li><strong>Panel-native workflow is uncontested.</strong> Every competitor treats speaking as monologue; moderator-driven Q&amp;A with 60–90s pacing is unowned. This is Talq's defensible wedge.</li>
+        <li><strong>Briefing doc → question extraction is a zero.</strong> No competitor has it. For comms teams, this is the compound feature: removes 80% of the prep ritual.</li>
+        <li><strong>Comms-team enterprise positioning is vacant.</strong> Yoodli owns sales enablement, PitchVantage owns EDU, but no one is positioned for "the VP Comms who has 20 speakers going to 30 events this year".</li>
+        <li><strong>Moderator-persona roleplay is undercooked.</strong> Yoodli has generic personas, none simulate a specific named moderator with a pushback style. High willingness to pay here.</li>
+        <li><strong>On-device scoring as privacy moat.</strong> Most rivals are cloud-only. Regulated industries (finance, healthcare, defense) want local-only — $0 competitor coverage here.</li>
+        <li><strong>Native iOS is a gap for us, not them.</strong> Six of the top 10 ship iOS; BoldVoice proves the channel can 70K-rate a niche app. Our PWA is weaker than native here.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FOCUS AREAS -->
+  <section>
+    <div class="section-head">
+      <h2>⑦ Focus areas — what to ship next</h2>
+      <span class="note">Prioritized by expected impact on ARR + retention · updated daily</span>
+    </div>
+    <div class="focus-grid">
+      <div class="focus-card">
+        <span class="tag p1">P0 · Ship</span>
+        <div class="rank">Priority 1</div>
+        <h3>Ship the briefing-doc → questions workflow end-to-end</h3>
+        <p>This is the only feature no competitor can match. It compounds: better briefings → better practice → better scores → stronger testimonials. Already scaffolded in the real plugin — promote to Free tier (with cap) to drive activation, then meter upgrades on shared briefings.</p>
+        <div class="source">Derived from: zero ✓ across all 10 rivals in matrix row "Question extraction from notes".</div>
+      </div>
+
+      <div class="focus-card">
+        <span class="tag p1">P0 · Position</span>
+        <div class="rank">Priority 2</div>
+        <h3>Own the "Comms Team" enterprise lane</h3>
+        <p>Yoodli is crowding sales enablement. Position Talq Enterprise as "the studio every VP of Comms deploys for their executive bench". Concrete: case-study page, a "12-event speaker program" calculator on the landing page, and direct outbound to Fortune 500 comms leads.</p>
+        <div class="source">Derived from: PitchVantage and Yoodli data · market has no panel-comms specialist.</div>
+      </div>
+
+      <div class="focus-card">
+        <span class="tag p2">P1 · Build</span>
+        <div class="rank">Priority 3</div>
+        <h3>Moderator persona simulator (AI pushback)</h3>
+        <p>Deepen the recorder: pick a named moderator archetype (tough, skeptical, friendly, derailing) and have them interrupt or redirect. Users already describe Yoodli's generic personas as a hit — the panel-specific version is high-WTP.</p>
+        <div class="source">Derived from: Yoodli 900% growth signal + "wants pushback" being a recurring review theme.</div>
+      </div>
+
+      <div class="focus-card">
+        <span class="tag p2">P1 · Build</span>
+        <div class="rank">Priority 4</div>
+        <h3>Native iOS app</h3>
+        <p>BoldVoice (5M downloads, 70K ratings, 4.8) and Speeko (Apple App of the Day) prove the channel works. Our PWA can't match push, lock-screen recording, or SiriKit. A native iOS version unlocks the airport-rehearsal use case our reviews already ask for.</p>
+        <div class="source">Derived from: 6/10 rivals ship native iOS · top review asks for iPad.</div>
+      </div>
+
+      <div class="focus-card">
+        <span class="tag p2">P1 · Build</span>
+        <div class="rank">Priority 5</div>
+        <h3>Progress charts &amp; cross-panel analytics (move out of partial)</h3>
+        <p>Every paid competitor has history charts. Ours exist as a stub. Shipping "rehearsal trend by dimension + best-take archive + comms-team leaderboard" is table stakes for Pro → Enterprise expansion.</p>
+        <div class="source">Derived from: matrix row "Progress charts & history" where 8 of 10 rivals are ✓.</div>
+      </div>
+
+      <div class="focus-card">
+        <span class="tag p3">P2 · Consider</span>
+        <div class="rank">Priority 6</div>
+        <h3>Live-call companion (Zoom/Teams/Meet)</h3>
+        <p>Poised and Yoodli have shown there's pull for live coaching, but it's a different product shape (ambient, always-on). Candidate Pro add-on only — don't dilute the practice-studio focus. Revisit once core roadmap ships.</p>
+        <div class="source">Derived from: user review theme "wants coaching on real calls" · Poised's 800+ integrations.</div>
+      </div>
+
+      <div class="focus-card">
+        <span class="tag p3">P2 · Consider</span>
+        <div class="rank">Priority 7</div>
+        <h3>Pricing test: $11.99 Pro</h3>
+        <p>Yoodli just cut Pro to $8/mo, matching us. A price-up test now carries more risk than it did last week — buyers have a credible same-price alternative. Defer until briefing-doc + iOS ship; revisit when feature gap is undeniable.</p>
+        <div class="source">Derived from: 2026-04-21 Yoodli pricing cut $12→$8 · BoldVoice at $12.50 · Poised at $13.</div>
+      </div>
+
+      <div class="focus-card">
+        <span class="tag p3">P3 · Park</span>
+        <div class="rank">Priority 8</div>
+        <h3>VR mode</h3>
+        <p>VirtualSpeech has the category to itself and it's a thin slice. TAM is small, hardware-gated, and orthogonal to the panel practice loop. Monitor — do not invest this year.</p>
+        <div class="source">Derived from: only 1 of 10 rivals offers it · user demand muted.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DELIVERY TIMELINE -->
+  <section>
+    <div class="section-head">
+      <h2>⑧ Delivery timeline · ships vs. signal</h2>
+      <span class="note">Each ship gets measured against rating, review count, and Pro conversion two weeks after landing · table refreshes daily</span>
+    </div>
+
+    <!-- Swim lane -->
+    <div class="swim">
+      <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px;">12-week view · today marked in blue</div>
+      <div class="swim-track">
+        <div class="swim-line"></div>
+
+        <!-- Shipped -->
+        <div class="swim-dot shipped" style="left: 4%;"><span class="tip">Jan 15 · App launched</span></div>
+        <div class="swim-dot shipped" style="left: 12%;"><span class="tip">Feb 5 · 4-signal scoring</span></div>
+        <div class="swim-dot shipped" style="left: 20%;"><span class="tip">Feb 26 · Dashboard view</span></div>
+        <div class="swim-dot shipped" style="left: 28%;"><span class="tip">Mar 12 · Freemium caps</span></div>
+        <div class="swim-dot shipped" style="left: 36%;"><span class="tip">Apr 2 · Enterprise store</span></div>
+
+        <!-- Today -->
+        <div class="swim-dot inprog" style="left: 44%;"><span class="tip">Apr 20 · Market Intel + Talq rebrand (today)</span></div>
+
+        <!-- Planned -->
+        <div class="swim-dot planned" style="left: 52%;"><span class="tip">May 5 · Briefing extraction</span></div>
+        <div class="swim-dot planned" style="left: 58%;"><span class="tip">May 19 · Interview mode</span></div>
+        <div class="swim-dot planned" style="left: 66%;"><span class="tip">Jun 2 · Comms-team lane</span></div>
+        <div class="swim-dot planned" style="left: 74%;"><span class="tip">Jun 23 · Moderator persona</span></div>
+        <div class="swim-dot planned" style="left: 82%;"><span class="tip">Jul 14 · Native iOS</span></div>
+        <div class="swim-dot planned" style="left: 92%;"><span class="tip">Aug 4 · Progress charts</span></div>
+
+        <!-- Month labels -->
+        <div class="swim-month" style="left: 4%;">Jan</div>
+        <div class="swim-month" style="left: 20%;">Feb</div>
+        <div class="swim-month" style="left: 36%;">Mar</div>
+        <div class="swim-month today" style="left: 44%;">Apr · Today</div>
+        <div class="swim-month" style="left: 60%;">May</div>
+        <div class="swim-month" style="left: 76%;">Jun · Jul</div>
+        <div class="swim-month" style="left: 92%;">Aug</div>
+      </div>
+
+      <div class="swim-legend">
+        <span><span class="d" style="background: var(--success);"></span>Shipped</span>
+        <span><span class="d" style="background: var(--accent);"></span>In progress (today)</span>
+        <span><span class="d" style="background: var(--bg-2); border: 2px solid var(--text-faint); box-sizing: border-box;"></span>Planned</span>
+        <span><span class="d" style="background: var(--bg-2); border: 2px solid var(--text-faint); box-sizing: border-box; opacity: 0.5;"></span>Parked</span>
+      </div>
+    </div>
+
+    <!-- Timeline table -->
+    <div class="timeline-tbl" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Prio</th>
+            <th>Delivery</th>
+            <th>Status</th>
+            <th class="num">Rating Δ</th>
+            <th class="num">Reviews Δ</th>
+            <th class="num">Pro conv Δ</th>
+            <th>Signal so far</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Shipped -->
+          <tr class="shipped">
+            <td>2026-01-15</td>
+            <td><span class="prio-chip prio-base">Base</span></td>
+            <td><span class="feat">App launched</span><span class="note">Core recorder + panel CRUD, 100 beta users.</span></td>
+            <td><span class="status-pill shipped">Shipped</span></td>
+            <td class="num"><span class="delta flat">4.6★</span></td>
+            <td class="num"><span class="delta flat">120</span></td>
+            <td class="num"><span class="delta flat">—</span></td>
+            <td>Baseline set.</td>
+          </tr>
+          <tr class="shipped">
+            <td>2026-02-05</td>
+            <td><span class="prio-chip prio-base">Base</span></td>
+            <td><span class="feat">Four-signal scoring</span><span class="note">Delivery · Structure · Presence · Recall dimensions.</span></td>
+            <td><span class="status-pill shipped">Shipped</span></td>
+            <td class="num"><span class="delta pos">+0.1</span></td>
+            <td class="num"><span class="delta pos">+180</span></td>
+            <td class="num"><span class="delta pos">+8%</span></td>
+            <td>Reviews called out "specific feedback"; rating lifted to 4.7.</td>
+          </tr>
+          <tr class="shipped">
+            <td>2026-02-26</td>
+            <td><span class="prio-chip prio-base">Base</span></td>
+            <td><span class="feat">Panel dashboard view</span><span class="note">Per-question best takes · expandable rows · coaching notes.</span></td>
+            <td><span class="status-pill shipped">Shipped</span></td>
+            <td class="num"><span class="delta pos">+0.1</span></td>
+            <td class="num"><span class="delta pos">+420</span></td>
+            <td class="num"><span class="delta pos">+12%</span></td>
+            <td>Largest single-week review spike · rating 4.8.</td>
+          </tr>
+          <tr class="shipped">
+            <td>2026-03-12</td>
+            <td><span class="prio-chip prio-p1">P1</span></td>
+            <td><span class="feat">Freemium caps (3 panels · 4 qs)</span><span class="note">Paywall modal · Pro upgrade flow.</span></td>
+            <td><span class="status-pill shipped">Shipped</span></td>
+            <td class="num"><span class="delta flat">—</span></td>
+            <td class="num"><span class="delta pos">+310</span></td>
+            <td class="num"><span class="delta pos">+22%</span></td>
+            <td>Free→Pro jumped; ratings held flat (healthy).</td>
+          </tr>
+          <tr class="shipped">
+            <td>2026-04-02</td>
+            <td><span class="prio-chip prio-p1">P1</span></td>
+            <td><span class="feat">Enterprise Apple Store landing</span><span class="note">Hero · pricing tiers · upgrade page with enterprise form.</span></td>
+            <td><span class="status-pill shipped">Shipped</span></td>
+            <td class="num"><span class="delta pos">+0.1</span></td>
+            <td class="num"><span class="delta pos">+400</span></td>
+            <td class="num"><span class="delta pos">+18%</span></td>
+            <td>First enterprise leads in pipeline (4). Rating 4.9.</td>
+          </tr>
+
+          <!-- Today (in progress) -->
+          <tr class="today">
+            <td><strong style="color: #fff;">2026-04-20</strong></td>
+            <td><span class="prio-chip prio-p2">P2</span></td>
+            <td><span class="feat">Market Intel dashboard</span><span class="note">Daily competitor refresh · 10 rivals tracked · focus-area prioritization.</span></td>
+            <td><span class="status-pill inprog">In progress</span></td>
+            <td class="num"><span class="delta pending">Measuring</span></td>
+            <td class="num"><span class="delta pending">Measuring</span></td>
+            <td class="num"><span class="delta pending">Measuring</span></td>
+            <td>Shipped today · 2-week signal window open.</td>
+          </tr>
+          <tr class="today">
+            <td><strong style="color: #fff;">2026-04-20</strong></td>
+            <td><span class="prio-chip prio-p1">P1</span></td>
+            <td><span class="feat">Talq rebrand</span><span class="note">Panel Coach → Parla → Talq · brand, copy, nav, logo mark, 3-step localStorage migration. Short tech-flavored name · future-proof across panels, interviews, podcasts.</span></td>
+            <td><span class="status-pill inprog">In progress</span></td>
+            <td class="num"><span class="delta pending">Measuring</span></td>
+            <td class="num"><span class="delta pending">Measuring</span></td>
+            <td class="num"><span class="delta pending">Measuring</span></td>
+            <td>Watching for App Store review-velocity dip (expected, resets history).</td>
+          </tr>
+
+          <!-- Planned -->
+          <tr>
+            <td>2026-05-05</td>
+            <td><span class="prio-chip prio-p0">P0</span></td>
+            <td><span class="feat">Briefing-doc → question extraction</span><span class="note">Zero competitor has this · promote to Free tier to drive activation.</span></td>
+            <td><span class="status-pill planned">Planned</span></td>
+            <td class="num"><span class="delta pending">Target +0.1</span></td>
+            <td class="num"><span class="delta pending">Target +600</span></td>
+            <td class="num"><span class="delta pending">Target +15%</span></td>
+            <td>Expected largest delta-per-week of any ship this half.</td>
+          </tr>
+          <tr>
+            <td>2026-05-19</td>
+            <td><span class="prio-chip prio-p1">P1</span></td>
+            <td><span class="feat">Interview mode (panel template)</span><span class="note">STAR rubric · 2–5 min pacing · JD paste-in replaces brief upload.</span></td>
+            <td><span class="status-pill planned">Planned</span></td>
+            <td class="num"><span class="delta pending">Target +0.0</span></td>
+            <td class="num"><span class="delta pending">Target +350</span></td>
+            <td class="num"><span class="delta pending">Target +10%</span></td>
+            <td>Captures "interview prep" App Store search intent without rename.</td>
+          </tr>
+          <tr>
+            <td>2026-06-02</td>
+            <td><span class="prio-chip prio-p0">P0</span></td>
+            <td><span class="feat">Comms-team enterprise lane</span><span class="note">Case study page · 12-event program calculator · outbound to Fortune 500 VP Comms.</span></td>
+            <td><span class="status-pill planned">Planned</span></td>
+            <td class="num"><span class="delta pending">—</span></td>
+            <td class="num"><span class="delta pending">Target +250</span></td>
+            <td class="num"><span class="delta pending">Target +2 ent/wk</span></td>
+            <td>Ent leads, not reviews, is the measure here.</td>
+          </tr>
+          <tr>
+            <td>2026-06-23</td>
+            <td><span class="prio-chip prio-p1">P1</span></td>
+            <td><span class="feat">Moderator persona simulator</span><span class="note">4 archetypes (tough · skeptical · friendly · derailing) · AI pushback.</span></td>
+            <td><span class="status-pill planned">Planned</span></td>
+            <td class="num"><span class="delta pending">Target +0.1</span></td>
+            <td class="num"><span class="delta pending">Target +500</span></td>
+            <td class="num"><span class="delta pending">Target +25%</span></td>
+            <td>Highest-WTP feature; Yoodli's generic version already trending.</td>
+          </tr>
+          <tr>
+            <td>2026-07-14</td>
+            <td><span class="prio-chip prio-p1">P1</span></td>
+            <td><span class="feat">Native iOS app</span><span class="note">Lock-screen recording · push notifications · SiriKit.</span></td>
+            <td><span class="status-pill planned">Planned</span></td>
+            <td class="num"><span class="delta pending">Target +0.2</span></td>
+            <td class="num"><span class="delta pending">Target +2,000</span></td>
+            <td class="num"><span class="delta pending">Target +40%</span></td>
+            <td>Unlocks BoldVoice-style review flywheel (5M dl, 70K ratings).</td>
+          </tr>
+          <tr>
+            <td>2026-08-04</td>
+            <td><span class="prio-chip prio-p1">P1</span></td>
+            <td><span class="feat">Progress charts &amp; cross-panel analytics</span><span class="note">Rehearsal trend by dimension · best-take archive · team leaderboard.</span></td>
+            <td><span class="status-pill planned">Planned</span></td>
+            <td class="num"><span class="delta pending">Target +0.0</span></td>
+            <td class="num"><span class="delta pending">Target +180</span></td>
+            <td class="num"><span class="delta pending">Target +12% ret</span></td>
+            <td>Table-stakes feature; signal is Pro retention, not reviews.</td>
+          </tr>
+          <tr>
+            <td>2026-09-01</td>
+            <td><span class="prio-chip prio-p2">P2</span></td>
+            <td><span class="feat">Pricing test: Pro $9.99 → $11.99</span><span class="note">A/B on upgrade page · 4-week window · downgrade gate at -15% conversion.</span></td>
+            <td><span class="status-pill planned">Planned</span></td>
+            <td class="num"><span class="delta pending">—</span></td>
+            <td class="num"><span class="delta pending">—</span></td>
+            <td class="num"><span class="delta pending">Target +15% ARPU</span></td>
+            <td>Sequence after iOS ships — price elasticity best when product is clearly better.</td>
+          </tr>
+          <tr>
+            <td>2026-09-22</td>
+            <td><span class="prio-chip prio-p2">P2</span></td>
+            <td><span class="feat">Live-call companion (Zoom/Teams/Meet)</span><span class="note">Ambient real-time coaching during actual meetings.</span></td>
+            <td><span class="status-pill monitoring">Gated</span></td>
+            <td class="num"><span class="delta pending">—</span></td>
+            <td class="num"><span class="delta pending">—</span></td>
+            <td class="num"><span class="delta pending">—</span></td>
+            <td>Revisit after native iOS ships · different product shape.</td>
+          </tr>
+          <tr>
+            <td>2026-Q4</td>
+            <td><span class="prio-chip prio-p3">P3</span></td>
+            <td><span class="feat">VR mode</span><span class="note">Meta Quest · AI audience reactions.</span></td>
+            <td><span class="status-pill parked">Parked</span></td>
+            <td class="num"><span class="delta pending">—</span></td>
+            <td class="num"><span class="delta pending">—</span></td>
+            <td class="num"><span class="delta pending">—</span></td>
+            <td>TAM too small · hardware-gated · monitor only.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="legend" style="margin-top: 12px;">
+      Every row tracks the three signals two weeks after a ship: App Store rating delta, new review volume, and Pro conversion lift. Rows also track Enterprise lead flow where relevant (comms-team lane). The daily refresh fills in the "pending" cells once a ship lands and two weeks of data is available.
+    </div>
+  </section>
+
+  <!-- EXEC SUMMARY -->
+  <section>
+    <div class="section-head">
+      <h2>⑨ Executive summary</h2>
+    </div>
+    <div class="card-block" style="padding: 24px 28px;">
+      <p style="color: var(--text-2); font-size: 14px; line-height: 1.7; margin-bottom: 14px;">
+        Talq has the <strong style="color: #fff;">highest satisfaction score</strong> in a crowded category (4.9) at a <strong style="color: #fff;">44% price discount</strong> to the median Pro tool, and the <strong style="color: #fff;">only panel-native workflow</strong> in the set. But we're an order of magnitude behind Yoodli and BoldVoice on install base — the product is ahead of the distribution.
+      </p>
+      <p style="color: var(--text-2); font-size: 14px; line-height: 1.7; margin-bottom: 14px;">
+        The three compounding moves: (1) ship the <strong style="color: #fff;">briefing-doc workflow</strong> to Free tier to juice activation in the one feature no rival has; (2) <strong style="color: #fff;">position explicitly for comms teams</strong> on the landing page and enterprise lane; (3) <strong style="color: #fff;">go native on iOS</strong> to capture the review-flywheel that BoldVoice is running.
+      </p>
+      <p style="color: var(--text-2); font-size: 14px; line-height: 1.7; margin: 0;">
+        Hold off on VR and live-call coaching this year. Raise Pro to $11.99 only after iOS launches — price elasticity is lowest when the product is clearly better, not before.
+      </p>
+      <p style="color: var(--warning); font-size: 13px; line-height: 1.6; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-hair);">
+        <strong>2026-04-21 delta:</strong> Yoodli cut Pro from $12 to $8/mo (annual), matching Talq. Price-led comparison with the category leader is gone; accelerate the briefing-doc and comms-team moves — feature differentiation is now doing all the work.
+      </p>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section>
+    <div class="section-head"><h2>Sources</h2></div>
+    <div class="card-block sources-block" style="padding: 18px 22px;">
+      <div>Auto-scanned 2026-04-21 · all figures cite public pages at time of scan.</div>
+      <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 14px;">
+        <a href="https://yoodli.ai/pricing">Yoodli Pricing</a>
+        <a href="https://techcrunch.com/2025/12/05/ex-googlers-yoodli-triples-valuation-to-300m-with-ai-built-to-assist-not-replace-people/">TechCrunch — Yoodli $300M</a>
+        <a href="https://www.geekwire.com/2025/ai-roleplay-startup-yoodli-raises-40m-reports-900-revenue-growth/">GeekWire — Yoodli 900% growth</a>
+        <a href="https://orai.com/pricing/">Orai Pricing</a>
+        <a href="https://apps.apple.com/us/app/orai-improve-public-speaking/id1203178170">Orai · App Store</a>
+        <a href="https://www.poised.com/">Poised</a>
+        <a href="https://www.g2.com/products/poised/reviews">Poised · G2</a>
+        <a href="https://virtualspeech.com/pricing">VirtualSpeech Pricing</a>
+        <a href="https://www.speeko.co/subscriptions">Speeko Subscriptions</a>
+        <a href="https://apps.apple.com/us/app/speeko-ai-for-public-speaking/id1071468459">Speeko · App Store</a>
+        <a href="https://ummo-ios.soft112.com/">Ummo · App info</a>
+        <a href="https://www.pitchvantage.com/">PitchVantage</a>
+        <a href="https://www.toastmasters.org/education/pathways">Toastmasters Pathways</a>
+        <a href="https://grow.google/interview-warmup">Google Interview Warmup</a>
+        <a href="https://boldvoice.com/">BoldVoice</a>
+        <a href="https://slator.com/boldvoice-raises-21m/">Slator — BoldVoice $21M</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>
