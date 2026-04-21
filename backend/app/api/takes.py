@@ -73,42 +73,10 @@ async def finalize_take(
     await db.flush()
 
     # Enqueue transcription + scoring as a background task
-    background_tasks.add_task(_process_take, take.id, user.id)
+    from app.workers.take_processor import process_take
+    background_tasks.add_task(process_take, take.id, user.id)
 
     return TakeFinalizeResponse(take_id=take.id, status=take.status.value)
-
-
-async def _process_take(take_id: uuid.UUID, user_id: uuid.UUID) -> None:
-    """Background task: transcribe then score a take."""
-    from app.db.session import async_session_factory
-    from app.models.user import User
-    from app.services.scoring import score
-    from app.services.transcription import transcribe
-
-    async with async_session_factory() as db:
-        try:
-            result = await db.execute(select(Take).where(Take.id == take_id))
-            take = result.scalar_one()
-
-            result = await db.execute(select(User).where(User.id == user_id))
-            user = result.scalar_one()
-
-            result = await db.execute(
-                select(Question).where(Question.id == take.question_id)
-            )
-            question = result.scalar_one()
-
-            # Step 1: Transcribe
-            await transcribe(db, user, take)
-
-            # Step 2: Score
-            await score(db, user, take, question.text, question.reference)
-
-            await db.commit()
-        except Exception as e:
-            take.status = TakeStatus.FAILED
-            await db.commit()
-            raise
 
 
 @router.get("/takes/{take_id}", response_model=TakeResponse)

@@ -44,6 +44,9 @@ def _configure_logging() -> None:
 
 
 def _configure_middleware(app: FastAPI) -> None:
+    from app.middleware import RequestLoggingMiddleware
+
+    app.add_middleware(RequestLoggingMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
