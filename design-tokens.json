@@ -1,0 +1,13 @@
+{
+  "color": {
+    "bg": "#0f1117",
+    "surface": "#1a1d28",
+    "accent": "#4f8ef7",
+    "success": "#4ade80",
+    "warning": "#f59e0b",
+    "danger": "#f87171",
+    "purple": "#a78bfa"
+  },
+  "radius": { "sm": 6, "md": 10, "lg": 14, "xl": 22 },
+  "space": { "xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 24, "2xl": 40 }
+}
