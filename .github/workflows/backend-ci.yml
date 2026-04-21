@@ -1,0 +1,73 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, "feat/**", "fix/**"]
+    paths: ["backend/**"]
+  pull_request:
+    branches: [main]
+    paths: ["backend/**"]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ruff mypy
+      - run: ruff check app/
+      - run: ruff format --check app/
+      - run: mypy app/services/ app/models/ --ignore-missing-imports
+
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: talq
+          POSTGRES_PASSWORD: talq
+          POSTGRES_DB: talq_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U talq"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Run tests
+        env:
+          APP_ENV: testing
+          DATABASE_URL: postgresql+asyncpg://talq:talq@localhost:5432/talq_test
+          DATABASE_URL_SYNC: postgresql://talq:talq@localhost:5432/talq_test
+          REDIS_URL: redis://localhost:6379/0
+        run: pytest --cov=app --cov-report=term-missing -v
