@@ -11,6 +11,7 @@ from app.integrations import stripe_client
 from app.models.booster import Booster
 from app.models.subscription import PaymentProvider, Subscription, SubscriptionStatus
 from app.models.user import PlanType, User
+from app.services import analytics
 from app.services.pricing import BOOSTER_TAKES
 
 logger = logging.getLogger(__name__)
@@ -57,6 +58,7 @@ async def stripe_webhook(request: Request):
                         takes_remaining=BOOSTER_TAKES,
                     )
                     db.add(booster)
+                    analytics.track_booster_purchase(user.id)
             else:
                 # Subscription created
                 await _handle_subscription_created(db, session)
@@ -94,8 +96,10 @@ async def _handle_subscription_created(db, session):
         external_id=session.get("subscription", session["id"]),
     )
     db.add(sub)
+    old_plan = user.plan.value
     user.plan = PlanType.PRO
     await db.flush()
+    analytics.track_upgrade(user.id, old_plan, "pro")
 
 
 async def _handle_subscription_updated(db, sub_data):

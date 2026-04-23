@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, UploadFile, status
 
 from app.api.deps import DB, CurrentUser
 from app.models.panel import Panel
+from app.services import analytics
 from app.models.question import Question
 from app.schemas.briefings import (
     BriefingAcceptRequest,
@@ -37,6 +38,7 @@ async def upload_briefing(file: UploadFile, user: CurrentUser, db: DB):
     try:
         result = await extract_questions(text)
         _extraction_cache[briefing_id] = {"status": "completed", "result": result}
+        analytics.track_briefing_extraction(user.id, len(result.get("questions", [])))
     except Exception:
         _extraction_cache[briefing_id] = {"status": "failed", "result": None}
         raise HTTPException(

@@ -15,7 +15,7 @@ from app.schemas.auth import (
     UsageSummary,
     UserResponse,
 )
-from app.services import usage
+from app.services import analytics, usage
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -46,6 +46,7 @@ async def exchange_token(body: AuthExchangeRequest, db: DB):
         )
         db.add(user)
         await db.flush()
+        analytics.track_signup(user.id, "free")
 
     return AuthExchangeResponse(
         user=UserResponse.model_validate(user),
