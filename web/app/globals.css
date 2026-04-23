@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d28;
+  --accent: #4f8ef7;
+  --success: #4ade80;
+  --warning: #f59e0b;
+  --danger: #f87171;
+  --purple: #a78bfa;
+}
+
+body {
+  background-color: var(--bg);
+  color: #e5e7eb;
+  font-family: system-ui, -apple-system, sans-serif;
+}
