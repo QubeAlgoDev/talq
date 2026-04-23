@@ -3,9 +3,11 @@
 This is the real Talq monorepo. Per-area details live in their own CLAUDE.md files:
 
 - `backend/CLAUDE.md` — FastAPI backend (primary code location today)
+- `web/CLAUDE.md` — Next.js admin portal + marketing site
+- `ios/CLAUDE.md` — Swift + SwiftUI multiplatform app (iOS + macOS)
 - `cowork/CLAUDE.md` — Web prototype + docs workspace (dashboards, roadmap, strategy)
 
-Future siblings will be `ios/`, `macos/`, `windows/`, `android/`, `web/` — each with its own CLAUDE.md.
+Future siblings will be `windows/`, `android/` — each with its own CLAUDE.md.
 
 ## Commit format — READ BEFORE YOU COMMIT
 
